@@ -1,0 +1,18 @@
+{
+  "name": "salon-booking-automation",
+  "nodes": [],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dd3532a4-c26b-4c40-b945-0faae0f58430",
+  "meta": {
+    "instanceId": "163a82c9b1c517df3aaf861dc983925b7a1245b892670a0962d64b0cde433d18"
+  },
+  "nodeGroups": [],
+  "id": "pMXEfjyaVs66VCdN",
+  "tags": []
+}
