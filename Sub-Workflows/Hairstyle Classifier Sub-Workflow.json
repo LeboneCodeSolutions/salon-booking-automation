@@ -12,7 +12,7 @@
         },
         "returnOutput": "allRuns"
       },
-      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "id": "REDACTED",
       "name": "When Executed by Another Workflow",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -27,7 +27,7 @@
         "operation": "mediaUrlGet",
         "mediaGetId": "={{ typeof $json.image_source === 'string' ? JSON.parse($json.image_source).id : $json.image_source?.id }}"
       },
-      "id": "a8febc76-da19-4107-a9cc-084936a7b404",
+      "id":"REDACTED",
       "name": "Get Media URL",
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
@@ -35,10 +35,10 @@
         480,
         336
       ],
-      "webhookId": "ea0c216f-dcd2-4aa9-a6f7-f58e60467bdb",
+      "webhookId": "REDACTED",
       "credentials": {
         "whatsAppApi": {
-          "id": "Tzz7sSzCICfzKesd",
+          "id":"REDACTED",
           "name": "WhatsApp API Key"
         }
       }
@@ -56,7 +56,7 @@
           }
         }
       },
-      "id": "65a2a0d3-8142-4170-b916-d82d6e81f5e1",
+      "id": "REDACTED",
       "name": "GetImage",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
@@ -66,7 +66,7 @@
       ],
       "credentials": {
         "whatsAppApi": {
-          "id": "Tzz7sSzCICfzKesd",
+          "id": "REDACTED",
           "name": "WhatsApp API Key"
         }
       }
@@ -84,7 +84,7 @@
         "inputType": "binary",
         "options": {}
       },
-      "id": "f953f9a1-f89f-46a9-a6dd-992955ff3532",
+      "id": "REDACTED",
       "name": "Analyze image",
       "type": "@n8n/n8n-nodes-langchain.anthropic",
       "typeVersion": 1,
@@ -194,12 +194,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "091b0a0f-4651-4465-b6b9-72172ff67f73",
+  "versionId": "REDACTED",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "3753f6d830a6da0fe50a81d9a21ea09fb75d1cd276ae73cb9717f6af47d169ad"
+    "instanceId": "REDACTED"
   },
   "nodeGroups": [],
-  "id": "pDQHC8zO2KXnH3dR",
+  "id": "REDACTED",
   "tags": []
 }
