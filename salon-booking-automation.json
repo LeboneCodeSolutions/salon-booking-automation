@@ -113,10 +113,10 @@
       ],
       "id": "f9ac98fe-1394-47c5-bdf6-95323ed54ca1",
       "name": "IncomingMessage",
-      "webhookId": "9e9acb6f-cc86-4559-bfb1-65372ed27c74",
+      "webhookId": "",
       "credentials": {
         "whatsAppTriggerApi": {
-          "id": "7sYYM4d0EV9niNqA",
+          "id": "REDACTED",
           "name": "WhatsApp OAuth2 Credentials"
         }
       }
@@ -124,7 +124,7 @@
     {
       "parameters": {
         "operation": "send",
-        "phoneNumberId": "1426426667228721",
+        "phoneNumberId": "REDACTED",
         "recipientPhoneNumber": "={{ $json.client_number }}",
         "textBody": "=Hello!  {{ $json.client_name }}, I hope you are doing good today \n?\n\nwhat can i help you with today?",
         "additionalFields": {}
@@ -135,12 +135,12 @@
         800,
         208
       ],
-      "id": "3636c18a-d546-4050-b285-5a0b37485c62",
+      "id": "REDACTED",
       "name": "Send message and wait for response",
-      "webhookId": "48b383de-687b-4629-af43-cab1fbcddef5",
+      "webhookId": "REDACTED",
       "credentials": {
         "whatsAppApi": {
-          "id": "Tzz7sSzCICfzKesd",
+          "id": "REDACTED",
           "name": "WhatsApp API Key"
         }
       }
@@ -198,7 +198,7 @@
     {
       "parameters": {
         "operation": "send",
-        "phoneNumberId": "1426426667228721",
+        "phoneNumberId": "",
         "recipientPhoneNumber": "={{ $('IncomingMessage').item.json.contacts[0].wa_id }}",
         "textBody": "={{ $json.output }}",
         "additionalFields": {}
@@ -211,10 +211,10 @@
       ],
       "id": "81f4968e-2e28-48be-9e4e-094af6089bcb",
       "name": "Send message",
-      "webhookId": "ffd6501e-be74-49d6-9f31-2408f62b1b1c",
+      "webhookId": "",
       "credentials": {
         "whatsAppApi": {
-          "id": "Tzz7sSzCICfzKesd",
+          "id": "REDACTED",
           "name": "WhatsApp API Key"
         }
       }
@@ -223,7 +223,7 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "pDQHC8zO2KXnH3dR",
+          "value": "REDACTED",
           "mode": "list",
           "cachedResultUrl": "/workflow/pDQHC8zO2KXnH3dR",
           "cachedResultName": "Hairstyle Classifier Sub-Workflow"
@@ -257,7 +257,7 @@
         512,
         -160
       ],
-      "id": "6abdbab4-bea7-486a-a941-a530ff5b02d8",
+      "id": "REDACTED",
       "name": "Execute Workflow"
     }
   ],
@@ -267,29 +267,29 @@
         "json": {
           "messaging_product": "whatsapp",
           "metadata": {
-            "display_phone_number": "15551493199",
-            "phone_number_id": "1426426667228721"
+            "display_phone_number": "REDACTED",
+            "phone_number_id": "REDACTED"
           },
           "contacts": [
             {
               "profile": {
-                "name": "Lebone"
+                "name": "REDACTED"
               },
-              "wa_id": "27671347535",
-              "user_id": "ZA.1125893896905240"
+              "wa_id": "REDACTED",
+              "user_id": "REDACTED"
             }
           ],
           "messages": [
             {
-              "from": "27671347535",
-              "from_user_id": "ZA.1125893896905240",
-              "id": "wamid.HBgLMjc2NzEzNDc1MzUVAgASGBYzRUIwN0I1QzRCQjExMThDNzkzOTBEAA==",
+              "from": "REDACTED",
+              "from_user_id": "REDACTED",
+              "id": "REDACTED",
               "timestamp": "1795831265",
               "type": "image",
               "image": {
                 "mime_type": "image/jpeg",
                 "sha256": "aT89xULWhA4wkG1F9LDWlXworTiTaqLyTjblBPOwzwY=",
-                "id": "1853989832293276",
+                "id": "REDACTED",
                 "url": "https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=1853989832293276&source=webhook&ext=1795831567&hash=ATzwZWpztwlB4aKn6gO5rW_mH-0_veCJ_mmjgP_Lqi9h3Q"
               }
             }
@@ -412,9 +412,9 @@
   "versionId": "675e074a-a8e1-4f9e-9299-382b20059db6",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "3753f6d830a6da0fe50a81d9a21ea09fb75d1cd276ae73cb9717f6af47d169ad"
+    "instanceId": "REDACTED"
   },
   "nodeGroups": [],
-  "id": "omWN3dDx7lng1hc4",
+  "id": "REDACTED",
   "tags": []
 }
