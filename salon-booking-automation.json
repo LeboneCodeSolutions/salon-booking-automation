@@ -1,18 +1,420 @@
 {
   "name": "salon-booking-automation",
-  "nodes": [],
-  "pinData": {},
-  "connections": {},
+   "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0f11f3d1-bc52-43e8-8ef5-aa6d28081a92",
+              "name": "client_id",
+              "value": "={{ $json.contacts[0].user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "423e9bb2-a661-4b53-86a9-d3a9729cc2a9",
+              "name": "client_name",
+              "value": "={{ $json.contacts[0].profile.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9b1217f1-7aea-4378-9aec-bb4546b9d2f1",
+              "name": "client_number",
+              "value": "={{ $json.messages[0].from }}",
+              "type": "string"
+            },
+            {
+              "id": "1320f53b-af1c-4159-ab98-2bc0242d500d",
+              "name": "metadata",
+              "value": "={{ $json.metadata }}",
+              "type": "object"
+            },
+            {
+              "id": "1f39196e-9812-4148-8b31-e7771f128f58",
+              "name": "image_source",
+              "value": "={{ $json.messages[0].image}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "b472eaeb-dba4-440e-8bdb-5039fe4a68eb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.client_message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Inquiry"
+            },
+            {
+              "category": "Greeting"
+            }
+          ]
+        },
+        "options": {
+          "includeConfidenceScores": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        144
+      ],
+      "id": "b01ca764-acc8-4f89-adfd-347722a1ab61",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        360
+      ],
+      "id": "e587c093-9776-4c68-aa7f-3acf297a643f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {
+          "messageStatusUpdates": [
+            "all"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "f9ac98fe-1394-47c5-bdf6-95323ed54ca1",
+      "name": "IncomingMessage",
+      "webhookId": "9e9acb6f-cc86-4559-bfb1-65372ed27c74",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "7sYYM4d0EV9niNqA",
+          "name": "WhatsApp OAuth2 Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1426426667228721",
+        "recipientPhoneNumber": "={{ $json.client_number }}",
+        "textBody": "=Hello!  {{ $json.client_name }}, I hope you are doing good today \n?\n\nwhat can i help you with today?",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        208
+      ],
+      "id": "3636c18a-d546-4050-b285-5a0b37485c62",
+      "name": "Send message and wait for response",
+      "webhookId": "48b383de-687b-4629-af43-cab1fbcddef5",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Tzz7sSzCICfzKesd",
+          "name": "WhatsApp API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a receptionist for a hair salon studio which specialises in Bohemian & Goddess Braids and wig installs.\n\nBased on the {{ $json.client_message }}, work out the type of style the client wants, provide the available lengths , and the average duration for the style\n\n\nSound as human and friendly as possible and keep it short and sweet \n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1024,
+        144
+      ],
+      "id": "9f329322-3ed4-4b3f-91f3-616017578dce",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1032,
+        360
+      ],
+      "id": "89c692be-60ff-4a29-a568-103a47acdc4e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('IncomingMessage').item.json.messages }} {{ $('IncomingMessage').item.json.metadata }}",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1160,
+        360
+      ],
+      "id": "a44cb482-448b-406e-9d46-f96821877d9a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1426426667228721",
+        "recipientPhoneNumber": "={{ $('IncomingMessage').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        144
+      ],
+      "id": "81f4968e-2e28-48be-9e4e-094af6089bcb",
+      "name": "Send message",
+      "webhookId": "ffd6501e-be74-49d6-9f31-2408f62b1b1c",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Tzz7sSzCICfzKesd",
+          "name": "WhatsApp API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "pDQHC8zO2KXnH3dR",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/pDQHC8zO2KXnH3dR",
+          "cachedResultName": "Hairstyle Classifier Sub-Workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "image_source"
+          ],
+          "schema": [
+            {
+              "id": "image_source",
+              "displayName": "image_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        -160
+      ],
+      "id": "6abdbab4-bea7-486a-a941-a530ff5b02d8",
+      "name": "Execute Workflow"
+    }
+  ],
+  "pinData": {
+    "IncomingMessage": [
+      {
+        "json": {
+          "messaging_product": "whatsapp",
+          "metadata": {
+            "display_phone_number": "15551493199",
+            "phone_number_id": "1426426667228721"
+          },
+          "contacts": [
+            {
+              "profile": {
+                "name": "Lebone"
+              },
+              "wa_id": "27671347535",
+              "user_id": "ZA.1125893896905240"
+            }
+          ],
+          "messages": [
+            {
+              "from": "27671347535",
+              "from_user_id": "ZA.1125893896905240",
+              "id": "wamid.HBgLMjc2NzEzNDc1MzUVAgASGBYzRUIwN0I1QzRCQjExMThDNzkzOTBEAA==",
+              "timestamp": "1795831265",
+              "type": "image",
+              "image": {
+                "mime_type": "image/jpeg",
+                "sha256": "aT89xULWhA4wkG1F9LDWlXworTiTaqLyTjblBPOwzwY=",
+                "id": "1853989832293276",
+                "url": "https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=1853989832293276&source=webhook&ext=1795831567&hash=ATzwZWpztwlB4aKn6gO5rW_mH-0_veCJ_mmjgP_Lqi9h3Q"
+              }
+            }
+          ],
+          "field": "messages"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IncomingMessage": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
   "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "dd3532a4-c26b-4c40-b945-0faae0f58430",
+  "versionId": "675e074a-a8e1-4f9e-9299-382b20059db6",
   "meta": {
-    "instanceId": "163a82c9b1c517df3aaf861dc983925b7a1245b892670a0962d64b0cde433d18"
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3753f6d830a6da0fe50a81d9a21ea09fb75d1cd276ae73cb9717f6af47d169ad"
   },
   "nodeGroups": [],
-  "id": "pMXEfjyaVs66VCdN",
+  "id": "omWN3dDx7lng1hc4",
   "tags": []
 }
