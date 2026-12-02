@@ -1,0 +1,1411 @@
+{
+  "name": "Salon Booking - WhatsApp Assistant",
+  "flow": [
+    {
+      "id": 35,
+      "module": "whatsapp-business-cloud:watchEvents2",
+      "version": 1,
+      "mapper": {},
+      "parameters": {
+        "__IMTHOOK__": "YOUR_WHATSAPP_WEBHOOK_ID"
+      },
+      "metadata": {
+        "designer": {
+          "x": -208,
+          "y": 5
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "mapper": {
+        "variables": [
+          {
+            "name": "VERIFY_TOKEN",
+            "value": "PASTE_ANY_VERIFY_TOKEN_YOU_CHOOSE"
+          },
+          {
+            "name": "WA_TOKEN",
+            "value": "PASTE_WHATSAPP_ACCESS_TOKEN"
+          },
+          {
+            "name": "PHONE_NUMBER_ID",
+            "value": "{{35.metadata.phone_number_id}}"
+          },
+          {
+            "name": "GRAPH_VERSION",
+            "value": "v23.0"
+          },
+          {
+            "name": "SUPABASE_URL",
+            "value": "https://YOUR-PROJECT-REF.supabase.co"
+          },
+          {
+            "name": "SUPABASE_KEY",
+            "value": "PASTE_SUPABASE_SECRET_KEY"
+          },
+          {
+            "name": "LLM_API_KEY",
+            "value": "PASTE_GEMINI_API_KEY"
+          },
+          {
+            "name": "CLASSIFIER_URL",
+            "value": "PASTE_HAIRSTYLE_CLASSIFIER_WEBHOOK_URL"
+          },
+          {
+            "name": "CLASSIFIER_SECRET",
+            "value": "PASTE_A_LONG_RANDOM_SECRET"
+          },
+          {
+            "name": "CALENDAR_URL",
+            "value": "PASTE_CALENDAR_WEB_APP_URL"
+          },
+          {
+            "name": "CALENDAR_SECRET",
+            "value": "PASTE_CALENDAR_WEB_APP_SECRET"
+          }
+        ]
+      },
+      "parameters": {},
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Config: fill these in (never commit real values)"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "util:SetVariables",
+              "version": 1,
+              "mapper": {
+                "variables": [
+                  {
+                    "name": "wa_id",
+                    "value": "{{35.contacts[1].wa_id}}"
+                  },
+                  {
+                    "name": "name",
+                    "value": "{{35.contacts[1].profile.name}}"
+                  },
+                  {
+                    "name": "msg_id",
+                    "value": "{{35.messages[1].id}}"
+                  },
+                  {
+                    "name": "msg_type",
+                    "value": "{{35.messages[1].type}}"
+                  },
+                  {
+                    "name": "text",
+                    "value": "{{ifempty(35.messages[1].text.body; ifempty(35.messages[1].interactive.button_reply.title; ifempty(35.messages[1].interactive.list_reply.title; ifempty(35.messages[1].button.text; ifempty(35.messages[1].image.caption; \"\")))))}}"
+                  },
+                  {
+                    "name": "image_id",
+                    "value": "{{35.messages[1].image.id}}"
+                  },
+                  {
+                    "name": "image_mime",
+                    "value": "{{35.messages[1].image.mime_type}}"
+                  },
+                  {
+                    "name": "phone_number_id",
+                    "value": "{{ifempty(2.PHONE_NUMBER_ID)}}"
+                  }
+                ]
+              },
+              "parameters": {},
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 300,
+                  "name": "Read the message"
+                }
+              },
+              "filter": {
+                "name": "Incoming client message",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{35.messages[1].id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_start_turn",
+                "gzip": true,
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "apikey",
+                    "value": "{{2.SUPABASE_KEY}}"
+                  },
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true,
+                "data": "{\"p_wa_id\": \"{{7.wa_id}}\", \"p_name_b64\": \"{{base64(7.name)}}\", \"p_wa_message_id\": \"{{7.msg_id}}\", \"p_msg_type\": \"{{7.msg_type}}\", \"p_text_b64\": \"{{base64(7.text)}}\", \"p_image_id\": \"{{7.image_id}}\", \"p_image_mime\": \"{{7.image_mime}}\"}",
+                "bodyType": "raw",
+                "contentType": "application/json"
+              },
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 300,
+                  "name": "DB: save inquiry + client"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                "gzip": true,
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{2.WA_TOKEN}}"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true,
+                "data": "{\"messaging_product\": \"whatsapp\", \"status\": \"read\", \"message_id\": \"{{7.msg_id}}\", \"typing_indicator\": {\"type\": \"text\"}}",
+                "bodyType": "raw",
+                "contentType": "application/json"
+              },
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": 300,
+                  "name": "WhatsApp: mark read + typing"
+                }
+              },
+              "filter": {
+                "name": "New message (not a duplicate)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{8.data.proceed}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 10,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "mapper": null,
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 11,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "{{2.CLASSIFIER_URL}}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "120",
+                        "useMtls": false,
+                        "authPass": "",
+                        "authUser": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": false,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true,
+                        "data": "{\"secret\": \"{{2.CLASSIFIER_SECRET}}\", \"image_id\": \"{{7.image_id}}\", \"mime_type\": \"{{7.image_mime}}\", \"wa_id\": \"{{7.wa_id}}\"}",
+                        "bodyType": "raw",
+                        "contentType": "application/json"
+                      },
+                      "parameters": {
+                        "handleErrors": false,
+                        "useNewZLibDeCompress": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2400,
+                          "y": 100,
+                          "name": "Call Hairstyle Classifier (sub-scenario)"
+                        }
+                      },
+                      "filter": {
+                        "name": "Client sent a photo (and classifier is set up)",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{8.data.is_image}}",
+                              "b": "yes",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{2.CLASSIFIER_URL}}",
+                              "b": "http",
+                              "o": "text:startwith"
+                            }
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "id": 12,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_save_image_analysis",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "apikey",
+                            "value": "{{2.SUPABASE_KEY}}"
+                          },
+                          {
+                            "name": "Authorization",
+                            "value": "Bearer {{2.SUPABASE_KEY}}"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "",
+                        "authUser": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true,
+                        "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}, \"p_result_b64\": \"{{base64(11.data)}}\"}",
+                        "bodyType": "raw",
+                        "contentType": "application/json"
+                      },
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2700,
+                          "y": 100,
+                          "name": "DB: save hairstyle analysis"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 13,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_build_claude_request",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "apikey",
+                            "value": "{{2.SUPABASE_KEY}}"
+                          },
+                          {
+                            "name": "Authorization",
+                            "value": "Bearer {{2.SUPABASE_KEY}}"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "",
+                        "authUser": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true,
+                        "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json"
+                      },
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2400,
+                          "y": 450,
+                          "name": "DB: build LLM request (context + memory + calendar)"
+                        }
+                      }
+                    },
+                    {
+                      "id": 14,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "x-goog-api-key",
+                            "value": "{{2.LLM_API_KEY}}"
+                          }
+                        ],
+                        "timeout": "120",
+                        "useMtls": false,
+                        "authPass": "",
+                        "authUser": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": false,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true,
+                        "data": "{{13.data.claude_body}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json"
+                      },
+                      "parameters": {
+                        "handleErrors": false,
+                        "useNewZLibDeCompress": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2700,
+                          "y": 450,
+                          "name": "Gemini: understand + reply"
+                        }
+                      }
+                    },
+                    {
+                      "id": 15,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_finish_turn",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "apikey",
+                            "value": "{{2.SUPABASE_KEY}}"
+                          },
+                          {
+                            "name": "Authorization",
+                            "value": "Bearer {{2.SUPABASE_KEY}}"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "",
+                        "authUser": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true,
+                        "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}, \"p_claude_b64\": \"{{base64(14.data)}}\"}",
+                        "bodyType": "raw",
+                        "contentType": "application/json"
+                      },
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 3000,
+                          "y": 450,
+                          "name": "DB: log reply + decide action"
+                        }
+                      }
+                    },
+                    {
+                      "id": 16,
+                      "module": "builtin:BasicRouter",
+                      "version": 1,
+                      "mapper": null,
+                      "routes": [
+                        {
+                          "flow": [
+                            {
+                              "id": 17,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{15.data.reply_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Send AI reply to client"
+                                }
+                              },
+                              "filter": {
+                                "name": "Has a reply",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{15.data.reply_body}}",
+                                      "o": "exist"
+                                    }
+                                  ]
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 18,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_create_booking",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "apikey",
+                                    "value": "{{2.SUPABASE_KEY}}"
+                                  },
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "DB: create booking"
+                                }
+                              },
+                              "filter": {
+                                "name": "Action = create_booking",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{15.data.action}}",
+                                      "b": "create_booking",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              }
+                            },
+                            {
+                              "id": 19,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{18.data.client_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Send booking result to client"
+                                }
+                              }
+                            },
+                            {
+                              "id": 20,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.CALENDAR_URL}}?secret={{2.CALENDAR_SECRET}}",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [],
+                                "timeout": "60",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": true,
+                                "rejectUnauthorized": true,
+                                "data": "{{18.data.calendar_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Google Calendar: add event"
+                                }
+                              },
+                              "filter": {
+                                "name": "Booking saved",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{18.data.ok}}",
+                                      "b": "yes",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              }
+                            },
+                            {
+                              "id": 21,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_set_event_id",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "apikey",
+                                    "value": "{{2.SUPABASE_KEY}}"
+                                  },
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{\"p_booking_id\": \"{{18.data.booking_id}}\", \"p_event_id\": \"{{20.data.eventId}}\"}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "DB: save calendar event ID"
+                                }
+                              }
+                            },
+                            {
+                              "id": 22,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{18.data.owner_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": false,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Notify owner: new booking"
+                                }
+                              },
+                              "filter": {
+                                "name": "Owner number set",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{18.data.owner_body}}",
+                                      "o": "exist"
+                                    }
+                                  ]
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 23,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_cancel_booking",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "apikey",
+                                    "value": "{{2.SUPABASE_KEY}}"
+                                  },
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "DB: cancel booking"
+                                }
+                              },
+                              "filter": {
+                                "name": "Action = cancel_booking",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{15.data.action}}",
+                                      "b": "cancel_booking",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              }
+                            },
+                            {
+                              "id": 24,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{23.data.client_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Send cancellation to client"
+                                }
+                              }
+                            },
+                            {
+                              "id": 25,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.CALENDAR_URL}}?secret={{2.CALENDAR_SECRET}}",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [],
+                                "timeout": "60",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": true,
+                                "rejectUnauthorized": true,
+                                "data": "{{23.data.calendar_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Google Calendar: delete event"
+                                }
+                              },
+                              "filter": {
+                                "name": "Booking cancelled",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{23.data.ok}}",
+                                      "b": "yes",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              }
+                            },
+                            {
+                              "id": 26,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{23.data.owner_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": false,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Notify owner: cancellation"
+                                }
+                              },
+                              "filter": {
+                                "name": "Owner number set",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{23.data.owner_body}}",
+                                      "o": "exist"
+                                    }
+                                  ]
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 27,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_reschedule_booking",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "apikey",
+                                    "value": "{{2.SUPABASE_KEY}}"
+                                  },
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "DB: move booking"
+                                }
+                              },
+                              "filter": {
+                                "name": "Action = reschedule_booking",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{15.data.action}}",
+                                      "b": "reschedule_booking",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              }
+                            },
+                            {
+                              "id": 28,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{27.data.client_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Send new time to client"
+                                }
+                              }
+                            },
+                            {
+                              "id": 29,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.CALENDAR_URL}}?secret={{2.CALENDAR_SECRET}}",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [],
+                                "timeout": "60",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": true,
+                                "rejectUnauthorized": true,
+                                "data": "{{27.data.calendar_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Google Calendar: move event"
+                                }
+                              },
+                              "filter": {
+                                "name": "Booking moved",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{27.data.ok}}",
+                                      "b": "yes",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              }
+                            },
+                            {
+                              "id": 30,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_set_event_id",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "apikey",
+                                    "value": "{{2.SUPABASE_KEY}}"
+                                  },
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{\"p_booking_id\": \"{{27.data.booking_id}}\", \"p_event_id\": \"{{29.data.eventId}}\"}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": true,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "DB: save calendar event ID"
+                                }
+                              }
+                            },
+                            {
+                              "id": 31,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{27.data.owner_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": false,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Notify owner: booking moved"
+                                }
+                              },
+                              "filter": {
+                                "name": "Owner number set",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{27.data.owner_body}}",
+                                      "o": "exist"
+                                    }
+                                  ]
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 32,
+                              "module": "http:ActionSendData",
+                              "version": 3,
+                              "mapper": {
+                                "ca": "",
+                                "qs": [],
+                                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{7.phone_number_id}}/messages",
+                                "gzip": true,
+                                "method": "post",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "Bearer {{2.WA_TOKEN}}"
+                                  }
+                                ],
+                                "timeout": "",
+                                "useMtls": false,
+                                "authPass": "",
+                                "authUser": "",
+                                "serializeUrl": false,
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "followRedirect": true,
+                                "useQuerystring": false,
+                                "followAllRedirects": false,
+                                "rejectUnauthorized": true,
+                                "data": "{{15.data.owner_body}}",
+                                "bodyType": "raw",
+                                "contentType": "application/json"
+                              },
+                              "parameters": {
+                                "handleErrors": false,
+                                "useNewZLibDeCompress": true
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Notify owner: client needs you"
+                                }
+                              },
+                              "filter": {
+                                "name": "Action = handover and owner number set",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{15.data.action}}",
+                                      "b": "handover",
+                                      "o": "text:equal"
+                                    },
+                                    {
+                                      "a": "{{15.data.owner_body}}",
+                                      "o": "exist"
+                                    }
+                                  ]
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 3300,
+                          "y": 450,
+                          "name": "Action"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": 300,
+                  "name": "Photo?"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "What did Meta send?"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": false,
+      "slots": null,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": true,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "type": "immediately",
+    "maximum_runs_per_minute": 100
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

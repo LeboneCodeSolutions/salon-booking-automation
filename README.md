@@ -161,3 +161,32 @@ The repository may contain the main workflow alongside independently maintained 
 ## Project Status
 
 This project is actively under development. Current work focuses on implementing and refining WhatsApp message processing, AI-based classification, image recognition, and conversational interaction before integrating the complete appointment booking lifecycle.
+
+---
+
+## Migration to Make.com + Gemini (December 2026)
+
+The automation now runs on **Make.com** instead of n8n. n8n's free trial restricts usage once it ends, whereas Make's free plan lets the salon keep running and building automations at no cost. The original n8n exports are kept in this repo for reference.
+
+The "brain" of the assistant is now **Google Gemini** (`gemini-3.5-flash-lite`) instead of Anthropic Claude. Gemini handles both the conversation and the hairstyle photo analysis.
+
+### Make scenarios (`make-scenarios/`)
+
+| File | Purpose |
+|---|---|
+| `salon-booking-whatsapp-assistant.blueprint.json` | Main flow: WhatsApp trigger, Supabase turn logging, Gemini reply, booking create/cancel/reschedule, owner notifications |
+| `hairstyle-classifier-subscenario.blueprint.json` | Called by the main flow for photos. Returns Style name, Color and Key features only |
+| `appointment-reminders.blueprint.json` | Every 15 minutes, sends WhatsApp reminder templates for upcoming bookings |
+
+All values in the `Config` module of each blueprint are placeholders. Import a blueprint into Make (Scenario > ... > Import Blueprint), then fill in your own values. Secrets must stay in Make and never be committed; `.gitignore` blocks common secret files.
+
+### Backend
+
+Supabase (Postgres) stores clients, inquiries, services and bookings. The Make scenarios call its `wa_*` RPC functions (`wa_start_turn`, `wa_build_claude_request`, `wa_finish_turn`, `wa_create_booking`, `wa_cancel_booking`, `wa_reschedule_booking`, `wa_due_reminders`, and so on). The database schema and functions are not exported in this repo yet.
+
+### Receptionist behaviour
+
+- Persona: receptionist for African Hair Salon Studio (braiding, Bohemian & Goddess braids, wig installs and maintenance).
+- Identifies the style, lists available lengths, gives the average duration, and suggests free slots based on the booked-slots calendar.
+- Open Monday to Sunday, 08:00 to 18:00. Styles longer than 4 hours must start in the morning (before 12:00).
+- Short, friendly, human replies.

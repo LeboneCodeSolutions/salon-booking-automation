@@ -24,3 +24,25 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+# --- Make.com / Supabase / WhatsApp / Gemini secrets (never commit real values) ---
+# Raw scenario exports straight from Make contain tokens in the Config module
+*.raw.json
+*.unsanitized.json
+make-exports/
+make-scenarios/**/*.private.json
+# Env / key files
+.env.local
+.env.production
+*.env
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+# Keys and tokens
+*api-key*
+*apikey*
+*access-token*
+*token.txt
+gemini*.key
+service-account*.json
+# Calendar feeds (private iCal URLs contain a secret)
+*.ics

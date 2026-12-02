@@ -1,0 +1,327 @@
+{
+  "name": "Hairstyle Classifier (sub-scenario)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "mapper": {},
+      "parameters": {
+        "hook": "YOUR_CUSTOM_WEBHOOK_ID",
+        "maxResults": 1
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Classifier webhook (called by the booking scenario)"
+        },
+        "interface": [
+          {
+            "name": "secret",
+            "type": "text"
+          },
+          {
+            "name": "image_id",
+            "type": "text"
+          },
+          {
+            "name": "mime_type",
+            "type": "text"
+          },
+          {
+            "name": "wa_id",
+            "type": "text"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "mapper": {
+        "variables": [
+          {
+            "name": "WA_TOKEN",
+            "value": "PASTE_WHATSAPP_ACCESS_TOKEN"
+          },
+          {
+            "name": "GRAPH_VERSION",
+            "value": "v23.0"
+          },
+          {
+            "name": "LLM_API_KEY",
+            "value": "PASTE_GEMINI_API_KEY"
+          },
+          {
+            "name": "CLASSIFIER_SECRET",
+            "value": "PASTE_SAME_SECRET_AS_BOOKING_SCENARIO"
+          }
+        ],
+        "scope": "roundtrip"
+      },
+      "parameters": {},
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Config: fill these in (never commit real values)"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Valid request?"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://graph.facebook.com/{{2.GRAPH_VERSION}}/{{1.image_id}}",
+                "gzip": true,
+                "method": "get",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{2.WA_TOKEN}}"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -150,
+                  "name": "WhatsApp: get media URL"
+                }
+              },
+              "filter": {
+                "name": "Secret matches and image_id sent",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.secret}}",
+                      "b": "{{2.CLASSIFIER_SECRET}}",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{1.image_id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "{{4.data.url}}",
+                "gzip": true,
+                "method": "get",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "Bearer {{2.WA_TOKEN}}"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": false,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "WhatsApp: download image"
+                }
+              }
+            },
+            {
+              "id": 6,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                "gzip": true,
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "x-goog-api-key",
+                    "value": "{{2.LLM_API_KEY}}"
+                  }
+                ],
+                "timeout": "120",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true,
+                "data": "{\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"Identify the hairstyle in this photo. Reply with JSON only, with exactly these three keys and nothing else: \\\"Style name\\\" (string, e.g. Bohemian knotless braids, Goddess braids, Box braids, Frontal wig install), \\\"Color\\\" (string), \\\"Key features\\\" (string: braid size, curls or loose strands, parting, length, texture, accessories such as beads or charms). If the photo does not show a hairstyle, use \\\"Not a hairstyle\\\" for Style name and leave the others empty.\"}, {\"inline_data\": {\"mime_type\": \"{{ifempty(4.data.mime_type; ifempty(1.mime_type; \\\"image/jpeg\\\"))}}\", \"data\": \"{{base64(5.data)}}\"}}]}], \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2, \"maxOutputTokens\": 1024}}",
+                "bodyType": "raw",
+                "contentType": "application/json"
+              },
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -150,
+                  "name": "Gemini: identify hairstyle"
+                }
+              }
+            },
+            {
+              "id": 7,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "{{6.data.candidates[1].content.parts[1].text}}",
+                "status": "200",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": -150,
+                  "name": "Return analysis JSON"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "{\"error\":\"unauthorised or missing image_id\"}",
+                "status": "401",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 150,
+                  "name": "Reject request"
+                }
+              },
+              "filter": {
+                "name": "Wrong secret or no image_id",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.secret}}",
+                      "b": "{{2.CLASSIFIER_SECRET}}",
+                      "o": "text:notequal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{1.image_id}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": false,
+      "slots": null,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "type": "immediately",
+    "maximum_runs_per_minute": 100
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}
