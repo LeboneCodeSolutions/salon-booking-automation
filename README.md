@@ -190,3 +190,29 @@ Supabase (Postgres) stores clients, inquiries, services and bookings. The Make s
 - Identifies the style, lists available lengths, gives the average duration, and suggests free slots based on the booked-slots calendar.
 - Open Monday to Sunday, 08:00 to 18:00. Styles longer than 4 hours must start in the morning (before 12:00).
 - Short, friendly, human replies.
+
+---
+
+## Setup requirements and how this was built
+
+### Meta business app (required)
+
+This workflow needs a **Meta (Facebook) developer app connected to WhatsApp**:
+
+1. Create a Meta business app at Meta for Developers.
+2. Add the **WhatsApp** product to the app and complete the WhatsApp integration (phone number, business account, access token).
+3. In Make, use the **WhatsApp Business Cloud > Watch Events** trigger. It asks you to create a webhook and connect your business or business app to it. Once the webhook is registered with Meta, the scenario can run.
+
+Without a Meta app that is specifically connected to WhatsApp, the trigger never receives messages.
+
+### Graph API knowledge
+
+Working knowledge of the **Meta Graph API** is needed to make API requests that check the app is registered to the business account on Meta (for example, confirming the phone number ID, the WhatsApp Business Account ID and the allowed recipient list). Most of the debugging on this project was done through Graph API requests.
+
+### Supabase as the knowledge base
+
+A **Supabase** database stores every previous chat and query: clients, inquiries, bookings and services. That history is fed back into the **Gemini API** on each turn, so it acts as Gemini's knowledge base and conversational memory.
+
+### Debugging tools
+
+Anthropic's **Claude** was used as a tool to help debug and make the relevant changes to the scenarios and database when needed. The assistant itself runs on Gemini.
