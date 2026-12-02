@@ -1,0 +1,222 @@
+{
+  "name": "Salon Booking - Appointment Reminders",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "mapper": {
+        "variables": [
+          {
+            "name": "WA_TOKEN",
+            "value": "PASTE_WHATSAPP_ACCESS_TOKEN"
+          },
+          {
+            "name": "PHONE_NUMBER_ID",
+            "value": "PASTE_PHONE_NUMBER_ID"
+          },
+          {
+            "name": "GRAPH_VERSION",
+            "value": "v23.0"
+          },
+          {
+            "name": "SUPABASE_URL",
+            "value": "https://YOUR-PROJECT-REF.supabase.co"
+          },
+          {
+            "name": "SUPABASE_KEY",
+            "value": "PASTE_SUPABASE_SECRET_KEY"
+          }
+        ]
+      },
+      "parameters": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Config: fill these in (never commit real values)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{1.SUPABASE_URL}}/rest/v1/rpc/wa_due_reminders",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "apikey",
+            "value": "{{1.SUPABASE_KEY}}"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.SUPABASE_KEY}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true,
+        "data": "{}",
+        "bodyType": "raw",
+        "contentType": "application/json"
+      },
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "DB: bookings due a reminder"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "mapper": {
+        "array": "{{2.data}}"
+      },
+      "parameters": {},
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Each booking"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "https://graph.facebook.com/{{1.GRAPH_VERSION}}/{{1.PHONE_NUMBER_ID}}/messages",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.WA_TOKEN}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true,
+        "data": "{{3.wa_body}}",
+        "bodyType": "raw",
+        "contentType": "application/json"
+      },
+      "parameters": {
+        "handleErrors": false,
+        "useNewZLibDeCompress": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "WhatsApp: send reminder template"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{1.SUPABASE_URL}}/rest/v1/rpc/wa_mark_reminded",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "apikey",
+            "value": "{{1.SUPABASE_KEY}}"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.SUPABASE_KEY}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true,
+        "data": "{\"p_booking_id\": \"{{3.booking_id}}\", \"p_status\": \"{{4.statusCode}}\"}",
+        "bodyType": "raw",
+        "contentType": "application/json"
+      },
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "DB: mark reminder sent"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": false,
+      "slots": null,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": true,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  },
+  "scheduling": {
+    "type": "indefinitely",
+    "interval": 900
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}
