@@ -59,12 +59,8 @@
             "value": "PASTE_A_LONG_RANDOM_SECRET"
           },
           {
-            "name": "CALENDAR_URL",
-            "value": "PASTE_CALENDAR_WEB_APP_URL"
-          },
-          {
-            "name": "CALENDAR_SECRET",
-            "value": "PASTE_CALENDAR_WEB_APP_SECRET"
+            "name": "BOOKING_SERVICE_SECRET",
+            "value": "PASTE_THE_SAME_SECRET_YOU_SET_IN_SUPABASE"
           }
         ]
       },
@@ -571,20 +567,16 @@
                               "mapper": {
                                 "ca": "",
                                 "qs": [],
-                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_create_booking",
+                                "url": "{{2.SUPABASE_URL}}/functions/v1/booking-service",
                                 "gzip": true,
                                 "method": "post",
                                 "headers": [
                                   {
-                                    "name": "apikey",
-                                    "value": "{{2.SUPABASE_KEY}}"
-                                  },
-                                  {
-                                    "name": "Authorization",
-                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                    "name": "x-service-secret",
+                                    "value": "{{2.BOOKING_SERVICE_SECRET}}"
                                   }
                                 ],
-                                "timeout": "",
+                                "timeout": "60",
                                 "useMtls": false,
                                 "authPass": "",
                                 "authUser": "",
@@ -595,7 +587,7 @@
                                 "useQuerystring": false,
                                 "followAllRedirects": false,
                                 "rejectUnauthorized": true,
-                                "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                                "data": "{\"action\": \"create\", \"inquiry_id\": {{8.data.inquiry_id}}}",
                                 "bodyType": "raw",
                                 "contentType": "application/json"
                               },
@@ -607,7 +599,7 @@
                                 "designer": {
                                   "x": 0,
                                   "y": 0,
-                                  "name": "DB: create booking"
+                                  "name": "Booking service: create booking + calendar"
                                 }
                               },
                               "filter": {
@@ -663,103 +655,6 @@
                                   "x": 0,
                                   "y": 0,
                                   "name": "Send booking result to client"
-                                }
-                              }
-                            },
-                            {
-                              "id": 20,
-                              "module": "http:ActionSendData",
-                              "version": 3,
-                              "mapper": {
-                                "ca": "",
-                                "qs": [],
-                                "url": "{{2.CALENDAR_URL}}?secret={{2.CALENDAR_SECRET}}",
-                                "gzip": true,
-                                "method": "post",
-                                "headers": [],
-                                "timeout": "60",
-                                "useMtls": false,
-                                "authPass": "",
-                                "authUser": "",
-                                "serializeUrl": false,
-                                "shareCookies": false,
-                                "parseResponse": true,
-                                "followRedirect": true,
-                                "useQuerystring": false,
-                                "followAllRedirects": true,
-                                "rejectUnauthorized": true,
-                                "data": "{{18.data.calendar_body}}",
-                                "bodyType": "raw",
-                                "contentType": "application/json"
-                              },
-                              "parameters": {
-                                "handleErrors": true,
-                                "useNewZLibDeCompress": true
-                              },
-                              "metadata": {
-                                "designer": {
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "Google Calendar: add event"
-                                }
-                              },
-                              "filter": {
-                                "name": "Booking saved",
-                                "conditions": [
-                                  [
-                                    {
-                                      "a": "{{18.data.ok}}",
-                                      "b": "yes",
-                                      "o": "text:equal"
-                                    }
-                                  ]
-                                ]
-                              }
-                            },
-                            {
-                              "id": 21,
-                              "module": "http:ActionSendData",
-                              "version": 3,
-                              "mapper": {
-                                "ca": "",
-                                "qs": [],
-                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_set_event_id",
-                                "gzip": true,
-                                "method": "post",
-                                "headers": [
-                                  {
-                                    "name": "apikey",
-                                    "value": "{{2.SUPABASE_KEY}}"
-                                  },
-                                  {
-                                    "name": "Authorization",
-                                    "value": "Bearer {{2.SUPABASE_KEY}}"
-                                  }
-                                ],
-                                "timeout": "",
-                                "useMtls": false,
-                                "authPass": "",
-                                "authUser": "",
-                                "serializeUrl": false,
-                                "shareCookies": false,
-                                "parseResponse": true,
-                                "followRedirect": true,
-                                "useQuerystring": false,
-                                "followAllRedirects": false,
-                                "rejectUnauthorized": true,
-                                "data": "{\"p_booking_id\": \"{{18.data.booking_id}}\", \"p_event_id\": \"{{20.data.eventId}}\"}",
-                                "bodyType": "raw",
-                                "contentType": "application/json"
-                              },
-                              "parameters": {
-                                "handleErrors": true,
-                                "useNewZLibDeCompress": true
-                              },
-                              "metadata": {
-                                "designer": {
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "DB: save calendar event ID"
                                 }
                               }
                             },
@@ -828,20 +723,16 @@
                               "mapper": {
                                 "ca": "",
                                 "qs": [],
-                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_cancel_booking",
+                                "url": "{{2.SUPABASE_URL}}/functions/v1/booking-service",
                                 "gzip": true,
                                 "method": "post",
                                 "headers": [
                                   {
-                                    "name": "apikey",
-                                    "value": "{{2.SUPABASE_KEY}}"
-                                  },
-                                  {
-                                    "name": "Authorization",
-                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                    "name": "x-service-secret",
+                                    "value": "{{2.BOOKING_SERVICE_SECRET}}"
                                   }
                                 ],
-                                "timeout": "",
+                                "timeout": "60",
                                 "useMtls": false,
                                 "authPass": "",
                                 "authUser": "",
@@ -852,7 +743,7 @@
                                 "useQuerystring": false,
                                 "followAllRedirects": false,
                                 "rejectUnauthorized": true,
-                                "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                                "data": "{\"action\": \"cancel\", \"inquiry_id\": {{8.data.inquiry_id}}}",
                                 "bodyType": "raw",
                                 "contentType": "application/json"
                               },
@@ -864,7 +755,7 @@
                                 "designer": {
                                   "x": 0,
                                   "y": 0,
-                                  "name": "DB: cancel booking"
+                                  "name": "Booking service: cancel booking + calendar"
                                 }
                               },
                               "filter": {
@@ -921,56 +812,6 @@
                                   "y": 0,
                                   "name": "Send cancellation to client"
                                 }
-                              }
-                            },
-                            {
-                              "id": 25,
-                              "module": "http:ActionSendData",
-                              "version": 3,
-                              "mapper": {
-                                "ca": "",
-                                "qs": [],
-                                "url": "{{2.CALENDAR_URL}}?secret={{2.CALENDAR_SECRET}}",
-                                "gzip": true,
-                                "method": "post",
-                                "headers": [],
-                                "timeout": "60",
-                                "useMtls": false,
-                                "authPass": "",
-                                "authUser": "",
-                                "serializeUrl": false,
-                                "shareCookies": false,
-                                "parseResponse": true,
-                                "followRedirect": true,
-                                "useQuerystring": false,
-                                "followAllRedirects": true,
-                                "rejectUnauthorized": true,
-                                "data": "{{23.data.calendar_body}}",
-                                "bodyType": "raw",
-                                "contentType": "application/json"
-                              },
-                              "parameters": {
-                                "handleErrors": true,
-                                "useNewZLibDeCompress": true
-                              },
-                              "metadata": {
-                                "designer": {
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "Google Calendar: delete event"
-                                }
-                              },
-                              "filter": {
-                                "name": "Booking cancelled",
-                                "conditions": [
-                                  [
-                                    {
-                                      "a": "{{23.data.ok}}",
-                                      "b": "yes",
-                                      "o": "text:equal"
-                                    }
-                                  ]
-                                ]
                               }
                             },
                             {
@@ -1038,20 +879,16 @@
                               "mapper": {
                                 "ca": "",
                                 "qs": [],
-                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_reschedule_booking",
+                                "url": "{{2.SUPABASE_URL}}/functions/v1/booking-service",
                                 "gzip": true,
                                 "method": "post",
                                 "headers": [
                                   {
-                                    "name": "apikey",
-                                    "value": "{{2.SUPABASE_KEY}}"
-                                  },
-                                  {
-                                    "name": "Authorization",
-                                    "value": "Bearer {{2.SUPABASE_KEY}}"
+                                    "name": "x-service-secret",
+                                    "value": "{{2.BOOKING_SERVICE_SECRET}}"
                                   }
                                 ],
-                                "timeout": "",
+                                "timeout": "60",
                                 "useMtls": false,
                                 "authPass": "",
                                 "authUser": "",
@@ -1062,7 +899,7 @@
                                 "useQuerystring": false,
                                 "followAllRedirects": false,
                                 "rejectUnauthorized": true,
-                                "data": "{\"p_inquiry_id\": {{8.data.inquiry_id}}}",
+                                "data": "{\"action\": \"reschedule\", \"inquiry_id\": {{8.data.inquiry_id}}}",
                                 "bodyType": "raw",
                                 "contentType": "application/json"
                               },
@@ -1074,7 +911,7 @@
                                 "designer": {
                                   "x": 0,
                                   "y": 0,
-                                  "name": "DB: move booking"
+                                  "name": "Booking service: move booking + calendar"
                                 }
                               },
                               "filter": {
@@ -1130,103 +967,6 @@
                                   "x": 0,
                                   "y": 0,
                                   "name": "Send new time to client"
-                                }
-                              }
-                            },
-                            {
-                              "id": 29,
-                              "module": "http:ActionSendData",
-                              "version": 3,
-                              "mapper": {
-                                "ca": "",
-                                "qs": [],
-                                "url": "{{2.CALENDAR_URL}}?secret={{2.CALENDAR_SECRET}}",
-                                "gzip": true,
-                                "method": "post",
-                                "headers": [],
-                                "timeout": "60",
-                                "useMtls": false,
-                                "authPass": "",
-                                "authUser": "",
-                                "serializeUrl": false,
-                                "shareCookies": false,
-                                "parseResponse": true,
-                                "followRedirect": true,
-                                "useQuerystring": false,
-                                "followAllRedirects": true,
-                                "rejectUnauthorized": true,
-                                "data": "{{27.data.calendar_body}}",
-                                "bodyType": "raw",
-                                "contentType": "application/json"
-                              },
-                              "parameters": {
-                                "handleErrors": true,
-                                "useNewZLibDeCompress": true
-                              },
-                              "metadata": {
-                                "designer": {
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "Google Calendar: move event"
-                                }
-                              },
-                              "filter": {
-                                "name": "Booking moved",
-                                "conditions": [
-                                  [
-                                    {
-                                      "a": "{{27.data.ok}}",
-                                      "b": "yes",
-                                      "o": "text:equal"
-                                    }
-                                  ]
-                                ]
-                              }
-                            },
-                            {
-                              "id": 30,
-                              "module": "http:ActionSendData",
-                              "version": 3,
-                              "mapper": {
-                                "ca": "",
-                                "qs": [],
-                                "url": "{{2.SUPABASE_URL}}/rest/v1/rpc/wa_set_event_id",
-                                "gzip": true,
-                                "method": "post",
-                                "headers": [
-                                  {
-                                    "name": "apikey",
-                                    "value": "{{2.SUPABASE_KEY}}"
-                                  },
-                                  {
-                                    "name": "Authorization",
-                                    "value": "Bearer {{2.SUPABASE_KEY}}"
-                                  }
-                                ],
-                                "timeout": "",
-                                "useMtls": false,
-                                "authPass": "",
-                                "authUser": "",
-                                "serializeUrl": false,
-                                "shareCookies": false,
-                                "parseResponse": true,
-                                "followRedirect": true,
-                                "useQuerystring": false,
-                                "followAllRedirects": false,
-                                "rejectUnauthorized": true,
-                                "data": "{\"p_booking_id\": \"{{27.data.booking_id}}\", \"p_event_id\": \"{{29.data.eventId}}\"}",
-                                "bodyType": "raw",
-                                "contentType": "application/json"
-                              },
-                              "parameters": {
-                                "handleErrors": true,
-                                "useNewZLibDeCompress": true
-                              },
-                              "metadata": {
-                                "designer": {
-                                  "x": 0,
-                                  "y": 0,
-                                  "name": "DB: save calendar event ID"
                                 }
                               }
                             },
