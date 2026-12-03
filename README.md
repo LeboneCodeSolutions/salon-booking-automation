@@ -216,3 +216,21 @@ A **Supabase** database stores every previous chat and query: clients, inquiries
 ### Debugging tools
 
 Anthropic's **Claude** was used as a tool to help debug and make the relevant changes to the scenarios and database when needed. The assistant itself runs on Gemini.
+
+---
+
+## Booking microservice (Supabase Edge Function)
+
+`supabase/functions/booking-service` is a small HTTPS service that owns calendar and booking logic. The Make scenario's create / cancel / reschedule routes call it instead of talking to the database and Google Calendar step by step.
+
+| Action | What it does |
+|---|---|
+| `availability` | Free slots for a style, from opening hours, seats per slot and the "long styles start before 12:00" rule |
+| `create` / `cancel` / `reschedule` | Runs the booking rules in Supabase, then syncs the event to Google Calendar |
+| `confirm_deposit` | Marks a booking's deposit as paid, waived or pending |
+
+- **Seats per slot:** `wa_settings.capacity` (15) clients can book the same time. Bookings overlapping a slot count against it.
+- **Deposits:** each booking stores its price and a deposit (`wa_settings.deposit_percent`, default 25%). The confirmation asks the client to send proof of payment, and the owner marks it paid.
+- **Google Calendar:** deploy `calendar-apps-script/Code.gs` as a web app, then set `CALENDAR_WEBAPP_URL` and `CALENDAR_SECRET` as function secrets. Until then bookings work and calendar sync is skipped.
+- **Security:** requests need the header `x-service-secret` matching the `BOOKING_SERVICE_SECRET` function secret (also stored in Make as `BOOKING_SERVICE_SECRET`).
+- The SQL changes are in `supabase/migrations/`.
