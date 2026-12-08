@@ -1,0 +1,4 @@
+-- see live project; idempotency guard added 2026-12-04:
+-- if exists (select 1 from wa_bookings where client_id=v_client.id and status='confirmed'
+--            and starts_at=v_start and lower(service)=lower(v_service)) then
+--   insert 'already booked' message into wa_inquiries and return jsonb {ok:'no', duplicate:true, client_body:...}
