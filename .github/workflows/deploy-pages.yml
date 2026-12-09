@@ -1,0 +1,56 @@
+# Builds the React app in web/ and publishes it to GitHub Pages.
+# One-time setup (repo Settings):
+#   1. Pages -> Build and deployment -> Source: "GitHub Actions"
+#   2. Secrets and variables -> Actions -> add repository secrets
+#        VITE_SUPABASE_URL              (your Supabase project URL)
+#        VITE_SUPABASE_PUBLISHABLE_KEY  (the *publishable* key only - never a secret key)
+#      and optionally a repository variable VITE_SALON_WHATSAPP (digits only)
+name: Deploy web app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/deploy-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SALON_WHATSAPP: ${{ vars.VITE_SALON_WHATSAPP }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
