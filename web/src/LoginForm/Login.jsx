@@ -1,13 +1,15 @@
-import React from 'react'
-import InputField from './InputField'
-import { supabase } from './supabaseClient'
+import React, {useState} from 'react'
+import InputField from '../components/InputField'
+import { supabase } from '../supabaseClient'
 
 export const Login = () => {
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
-
+  const [errorMsg, setErrorMsg] = useState('')
+  const [signUp, setSignUp] = useState(false)
+  const [info, setInfo] = useState('')
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -18,7 +20,13 @@ export const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMsg('')
+    setErrorMsg(''); setInfo('')
+   if (signUp) {
+     const { data, error } = await supabase.auth.signUp({ email: formData.email, password: formData.password })
+     if (error) setErrorMsg(error.message)
+     else if (!data.session) setInfo('Account created. Check your email to confirm, then log in.')
+     return
+   }
    const { error } = await supabase.auth.signInWithPassword({ 
     email: formData.email, password: formData.password })
 
@@ -33,9 +41,10 @@ export const Login = () => {
   return (
     <div className='wrapper'>
       <form onSubmit={handleSubmit}>
-        <h1>Login</h1>
+        <h1>{signUp ? 'Create account' : 'Login'}</h1>
 
        {errorMsg && <p>{errorMsg}</p>}
+       {info && <p>{info}</p>}
         <InputField
           label="Email"
           name="email"
@@ -56,7 +65,13 @@ export const Login = () => {
           required
         />
 
-        <button type="submit">Login</button>
+        <button type="submit">{signUp ? 'Sign up' : 'Login'}</button>
+        <p style={{ textAlign: 'center', fontSize: 13 }}>
+          {signUp ? 'Already have an account? ' : 'New customer? '}
+          <a href="#" onClick={(e) => { e.preventDefault(); setSignUp(!signUp); setErrorMsg(''); setInfo('') }}>
+            {signUp ? 'Log in' : 'Create an account'}
+          </a>
+        </p>
       </form>
     </div>
   );
