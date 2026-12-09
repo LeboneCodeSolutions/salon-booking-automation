@@ -234,3 +234,38 @@ Anthropic's **Claude** was used as a tool to help debug and make the relevant ch
 - **Google Calendar:** deploy `calendar-apps-script/Code.gs` as a web app, then set `CALENDAR_WEBAPP_URL` and `CALENDAR_SECRET` as function secrets. Until then bookings work and calendar sync is skipped.
 - **Security:** requests need the header `x-service-secret` matching the `BOOKING_SERVICE_SECRET` function secret (also stored in Make as `BOOKING_SERVICE_SECRET`).
 - The SQL changes are in `supabase/migrations/`.
+
+
+---
+
+## Web app (customer chat + staff dashboard)
+
+`web/` is a React (Vite) app on top of the same Supabase database and Make/Gemini bot. Customers chat (and can link their WhatsApp number); staff and the owner monitor chats, switch the bot on or off per chat and get live notifications.
+
+### Run it locally
+1. `cd web && npm install`
+2. Copy `.env.example` to `.env.local` and fill in your own values (never commit this file):
+   - `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (from Supabase, Project Settings, API; the *publishable* key only)
+   - `VITE_SALON_WHATSAPP` (the salon's WhatsApp number, digits only; used for the "Open WhatsApp" button)
+3. `npm run dev` and open the address Vite prints.
+
+### Set up the backend
+1. Run the files in `supabase/migrations/` in order (web chat schema, then phone link).
+2. Deploy `supabase/functions/chat-relay` (verify JWT on) and insert the Make webhook URL: `insert into web_private_config (key, value) values ('make_webhook_url', '<your Make web chat webhook URL>');`
+3. Create the Make scenario "Salon Booking - Web Chat Assistant" (webhook, then the same Gemini and Supabase steps as the WhatsApp scenario, ending in `web_apply`) and keep your keys in its Config module only.
+4. In Supabase Auth, create three test users and give them roles in `user_roles` (`customer`, `staff`, `owner`).
+
+### Test access (for assessors)
+Use made-up test data only. Test accounts (passwords are sent to assessors by email, not stored in this repository):
+
+| Role | Email |
+|---|---|
+| Customer | `customer@salon-demo.test` |
+| Staff | `staff@salon-demo.test` |
+| Owner | `owner@salon-demo.test` |
+
+Customers can also create their own account with "Create an account".
+
+### Security notes
+- Row Level Security is enabled on every table: customers only see their own chat; staff and owners see all chats; the Make webhook URL and all keys stay server-side.
+- Only the publishable Supabase key is used in the browser. Secret keys, WhatsApp tokens and the Gemini key live only in Make and Supabase function secrets.

@@ -46,3 +46,7 @@ gemini*.key
 service-account*.json
 # Calendar feeds (private iCal URLs contain a secret)
 *.ics
+
+# Web app local env and backups (real keys live here, never commit)
+web/.env.local
+web/*.local

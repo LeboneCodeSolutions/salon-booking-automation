@@ -1,0 +1,72 @@
+.app-shell { max-width: 1000px; margin: 0 auto; padding: 12px 16px; text-align: left; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.topbar p { margin: 0; font-size: 14px; }
+.btn { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-h); cursor: pointer; }
+.btn:hover { background: var(--accent-bg); }
+.btn.primary { background: var(--text-h); color: var(--bg); border-color: var(--text-h); }
+.chat { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; height: 520px; max-width: 520px; margin: 0 auto; }
+.chat-head { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-h); font-weight: 500; }
+.chat-head small { display: block; font-weight: 400; color: var(--text); font-size: 12px; }
+.msgs { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bubble { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.bubble.customer { align-self: flex-end; background: var(--accent-bg); color: var(--text-h); }
+.bubble.bot { align-self: flex-start; background: var(--code-bg); color: var(--text-h); }
+.bubble.staff { align-self: flex-start; background: rgba(45, 106, 31, 0.15); color: var(--text-h); }
+.bubble small { display: block; font-size: 11px; opacity: .7; margin-top: 2px; }
+.composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+.composer input { flex: 1; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text-h); }
+.note { font-size: 13px; padding: 6px 12px; color: var(--text); }
+.note.err { color: #a32d2d; }
+.dash { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 760px) { .dash { grid-template-columns: minmax(0, 1fr); } }
+.panel { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+.panel h3 { margin: 0; padding: 10px 14px; font-size: 15px; border-bottom: 1px solid var(--border); color: var(--text-h); }
+.row { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer; }
+.row:last-child { border-bottom: 0; }
+.row.sel { background: var(--accent-bg); }
+.row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-h); }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 8px; }
+.tag.on { background: rgba(45,106,31,.15); color: #2d6a1f; }
+.tag.off { background: rgba(138,90,11,.18); color: #8a5a0b; }
+.thread { max-height: 340px; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ev { display: flex; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ev:last-child { border-bottom: 0; }
+.kind-error { background: rgba(163,45,45,.15); color: #a32d2d; }
+.kind-booking { background: rgba(45,106,31,.15); color: #2d6a1f; }
+.kind-cancel { background: rgba(138,90,11,.18); color: #8a5a0b; }
+.kind-handover { background: var(--accent-bg); color: var(--accent); }
+.toasts { position: sticky; top: 8px; z-index: 10; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.toast { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; font-size: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text-h); }
+
+/* login card */
+.wrapper { max-width: 380px; margin: 8vh auto 0; padding: 24px; border: 1px solid var(--border); border-radius: 14px; text-align: left; }
+.wrapper h1 { margin: 0 0 4px; font-size: 22px; color: var(--text-h); }
+.wrapper form > div { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.wrapper label { font-size: 13px; color: var(--text); }
+.wrapper input { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text-h); }
+.wrapper button[type="submit"] { width: 100%; margin-top: 16px; font: inherit; padding: 10px; border-radius: 8px; border: 0; background: var(--text-h); color: var(--bg); cursor: pointer; }
+.wrapper p { color: #a32d2d; font-size: 14px; margin: 8px 0 0; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.brand b { color: var(--text-h); font-weight: 500; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.kpi span { font-size: 12px; color: var(--text); }
+.kpi b { display: block; font-size: 24px; font-weight: 500; color: var(--text-h); }
+.demo-banner { background: rgba(138,90,11,.15); color: #8a5a0b; font-size: 12px; text-align: center; padding: 6px; }
+
+.hours { width: 100%; margin-top: 10px; font-size: 13px; font-weight: 400; border-collapse: collapse; }
+.hours td { padding: 3px 0; color: var(--text); }
+.hours td:last-child { text-align: right; color: var(--text-h); }
+.bubble img, .bubble video { margin-bottom: 4px; max-height: 260px; }
+.bubble audio { width: 220px; }
+
+.live-note{font-size:12px;color:#2e7d32;margin:0 0 8px}
+.phone-link{margin-top:8px;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fafafa}
+.phone-link.ok{border-color:#2e7d32;color:#2e7d32;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phone-link form{display:flex;gap:6px;margin-top:6px}
+.phone-link input{flex:1;padding:6px 8px;border:1px solid #ccc;border-radius:6px}
+.phone-link .code{font-size:22px;font-weight:700;letter-spacing:2px;margin:4px 0}
+.phone-link .err{color:#c62828}
+.phone-link .hint{margin:4px 0 0;color:#555}
+.phone-link-mini{margin-top:8px;text-align:right}
