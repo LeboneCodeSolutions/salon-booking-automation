@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { FiMic, FiPaperclip, FiSquare } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import Attachment from '../components/Attachment'
+import { FiX } from 'react-icons/fi'
 import { HOURS } from '../components/salonHours'
 import '../components/chat.css'
 
 const MAX_BYTES = 20 * 1024 * 1024
 
 export default function CustomerChat() {
+  const [showHint, setShowHint] = useState(() => { try { return localStorage.getItem('nomalanga-hint-dismissed') !== '1' } catch { return true } })
+  const dismissHint = () => { setShowHint(false); try { localStorage.setItem('nomalanga-hint-dismissed', '1') } catch { /* ignore */ } }
   const [conv, setConv] = useState(null)
   const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
@@ -174,8 +177,11 @@ export default function CustomerChat() {
           </table>
         )}
       </div>
-      <div className="nomalanga-banner">You are chatting with Nomalanga, our AI assistant. A team member can take over at any time.</div>
       <div className="msgs">
+        {showHint && (
+          <div className="nomalanga-hint"><span>You are chatting with Nomalanga, our AI assistant. A team member can take over at any time.</span>
+            <button type="button" onClick={dismissHint} aria-label="Dismiss"><FiX size={14} /></button></div>
+        )}
         {msgs.length === 0 && <div className="note">Say hi to start. For example: "Knotless braids on Saturday at 8am". You can also send a photo, a video or a voice message.</div>}
         {msgs.map((m) => (
           <div key={m.id} className={'bubble ' + m.sender + (m.is_notice ? ' notice' : '')}>
