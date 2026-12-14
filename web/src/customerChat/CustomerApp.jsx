@@ -3,6 +3,7 @@ import { supabase } from '../database/supabaseClient'
 import CustomerChat from './CustomerChat'
 import PhoneLink from '../components/PhoneLink'
 import { stars } from '../dashboard/ReviewsPage'
+import { fmtDateTime, money } from '../dashboard/people'
 import { NETWORKS } from '../dashboard/ProfilePage'
 import '../components/chat.css'
 
@@ -18,7 +19,7 @@ export default function CustomerApp({ user }) {
   return (
     <div>
       <nav className="sidenav topnav" aria-label="Customer menu">
-        {[['chat', 'Chat'], ['profile', 'Profile'], ['whatsapp', 'WhatsApp'], ['reviews', 'Reviews']].map(([id, label]) => (
+        {[['chat', 'Chat'], ['profile', 'Profile'], ['whatsapp', 'WhatsApp'], ['bookings', 'My bookings'], ['reviews', 'Reviews'], ['tutorial', 'How it works']].map(([id, label]) => (
           <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>{label}</button>
         ))}
         <button className="navbtn" onClick={() => supabase.auth.signOut()}>Log out</button>
@@ -30,6 +31,8 @@ export default function CustomerApp({ user }) {
       )}
       {page === 'chat' && <CustomerChat />}
       {page === 'profile' && <MyProfile user={user} />}
+      {page === 'bookings' && <MyBookings />}
+      {page === 'tutorial' && <Tutorial go={setPage} />}
       {page === 'reviews' && <Reviews />}
       {page === 'whatsapp' && (
         <div className="panel"><h3>Chat with Nomalanga on WhatsApp</h3>
@@ -98,6 +101,43 @@ function Reviews() {
         {list.length === 0 && <div className="note">No reviews yet. Be the first.</div>}
         {list.map((r) => <div key={r.id} className="ev"><span>{stars(r.rating)}</span><span style={{ flex: 1 }}>{r.comment}<br /><small className="ref">{r.name}</small></span></div>)}
       </div>
+    </div>
+  )
+}
+
+function MyBookings() {
+  const [rows, setRows] = useState(null)
+  useEffect(() => { supabase.rpc('get_my_bookings').then(({ data }) => setRows(data ?? [])) }, [])
+  const now = new Date()
+  const part = (list, title) => (
+    <div className="panel"><h3>{title}</h3>
+      {list.length === 0 && <div className="note">None.</div>}
+      {list.map((b) => (
+        <div key={b.id} className="ev"><b>{fmtDateTime(b.starts_at)}</b>
+          <span style={{ flex: 1 }}>{b.service} {b.price_zar ? '· ' + money(b.price_zar) : ''}
+            <br /><small className="ref">{b.status === 'cancelled' ? 'Cancelled' : 'Deposit ' + b.deposit_status}</small></span></div>
+      ))}
+    </div>
+  )
+  if (!rows) return <p className="note">Loading...</p>
+  const upcoming = rows.filter((b) => b.status === 'confirmed' && new Date(b.starts_at) >= now)
+  return <div>{part(upcoming, 'Upcoming bookings')}{part(rows.filter((b) => !upcoming.includes(b)), 'Past and cancelled')}</div>
+}
+
+function Tutorial({ go }) {
+  const steps = [
+    ['Chat with Nomalanga', 'Open the Chat tab and say hello. Tell her the hairstyle, day and time you want, for example "Knotless braids on Saturday at 8am". She checks the prices and free times and books you in.'],
+    ['Send photos, videos or voice', 'Use the paperclip to send a photo of the style you want, or the microphone to record a voice message. Tap the microphone again to send.'],
+    ['Need a person?', 'Nomalanga is an AI assistant. A team member can take over the chat at any time and their replies show as "Team".'],
+    ['Fill in your profile', 'Open Profile and add your name, surname and date of birth so Nomalanga knows who she is talking to.'],
+    ['Link your WhatsApp', 'Open the WhatsApp tab and enter your WhatsApp number. You get a short code. Tap "Open WhatsApp" and send the message "LINK" plus your code from that number. The page updates by itself when it works.'],
+    ['Chat anywhere', 'After linking, the web chat and WhatsApp are one conversation, so your bookings follow you. Logging out of the website does not unlink WhatsApp.'],
+    ['Your bookings and reviews', 'My bookings shows upcoming and past appointments. After your visit, leave a rating in Reviews.'],
+  ]
+  return (
+    <div className="panel"><h3>How to use this website</h3>
+      <ol>{steps.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ol>
+      <button className="btn" onClick={() => go('whatsapp')}>Link my WhatsApp now</button>
     </div>
   )
 }
