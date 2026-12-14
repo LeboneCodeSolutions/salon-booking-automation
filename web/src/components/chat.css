@@ -5,7 +5,7 @@
 .btn:hover { background: var(--accent-bg); }
 .btn.primary { background: var(--text-h); color: var(--bg); border-color: var(--text-h); }
 .chat { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; height: 520px; max-width: 520px; margin: 0 auto; }
-.chat-head { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-h); font-weight: 500; }
+.chat-head { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-h); font-weight: 400; }
 .chat-head small { display: block; font-weight: 400; color: var(--text); font-size: 12px; }
 .msgs { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .bubble { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
@@ -47,12 +47,12 @@
 .wrapper button[type="submit"] { width: 100%; margin-top: 16px; font: inherit; padding: 10px; border-radius: 8px; border: 0; background: var(--text-h); color: var(--bg); cursor: pointer; }
 .wrapper p { color: #a32d2d; font-size: 14px; margin: 8px 0 0; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand .logo { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
-.brand b { color: var(--text-h); font-weight: 500; }
+.brand .logo { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; font-weight: 400; font-size: 13px; }
+.brand b { color: var(--text-h); font-weight: 400; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
 .kpi span { font-size: 12px; color: var(--text); }
-.kpi b { display: block; font-size: 24px; font-weight: 500; color: var(--text-h); }
+.kpi b { display: block; font-size: 24px; font-weight: 400; color: var(--text-h); }
 .demo-banner { background: rgba(138,90,11,.15); color: #8a5a0b; font-size: 12px; text-align: center; padding: 6px; }
 
 .hours { width: 100%; margin-top: 10px; font-size: 13px; font-weight: 400; border-collapse: collapse; }
@@ -125,11 +125,11 @@ label input { display: block; width: 100%; box-sizing: border-box; padding: 8px;
 .bell { display: grid; place-items: center; color: #1c1613; position: relative; border: 1px solid var(--border); background: #fff; border-radius: 50%; width: 42px; height: 42px; cursor: pointer; margin-left: auto; }
 .bell .badge { position: absolute; top: -4px; right: -4px; margin: 0; }
 .me { display: flex; align-items: center; gap: 10px; }
-.me b { display: block; color: var(--text-h); font-weight: 500; }
+.me b { display: block; color: var(--text-h); font-weight: 400; }
 .me small { color: #9a9087; text-transform: capitalize; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: #e9d9c6; color: #1c1613; display: grid; place-items: center; font-weight: 600; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: #e9d9c6; color: #1c1613; display: grid; place-items: center; font-weight: 400; }
 .dash-main { padding: 24px 28px 40px; }
-.page-title { font-size: 22px; font-weight: 600; color: var(--text-h); }
+.page-title { font-size: 22px; font-weight: 400; color: var(--text-h); }
 .kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
 .kpi { border: 0; border-radius: 24px; padding: 20px 22px; min-height: 120px; }
 .kpi span { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #4a413a; }
@@ -170,7 +170,7 @@ label input { display: block; width: 100%; box-sizing: border-box; padding: 8px;
 .sch-week.d1 { grid-template-columns: 1fr; }
 .sch-col { border-right: 1px solid var(--border); padding: 0 8px 12px; }
 .sch-col:last-child { border-right: 0; }
-.sch-dayhead { text-align: center; font-weight: 600; color: var(--text-h); padding: 14px 0; border-bottom: 1px solid var(--border); margin: 0 -8px 10px; }
+.sch-dayhead { text-align: center; font-weight: 400; color: var(--text-h); padding: 14px 0; border-bottom: 1px solid var(--border); margin: 0 -8px 10px; }
 .sch-dayhead.today { color: #b4620d; }
 .sch-free { text-align: center; color: #a39a90; font-size: 13px; padding: 14px 0; }
 .sch-card { position: relative; border-radius: 22px; padding: 14px 14px 46px; margin-bottom: 10px; color: var(--text-h); font-size: 14px; }
@@ -185,7 +185,7 @@ label input { display: block; width: 100%; box-sizing: border-box; padding: 8px;
 .sch-cell { min-height: 110px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
 .sch-cell:nth-child(7n+7) { border-right: 0; }
 .sch-cell.out { background: #f6f3ee; opacity: .6; }
-.sch-num { font-weight: 600; color: var(--text-h); font-size: 14px; } .sch-cell.today .sch-num { color: #b4620d; text-decoration: underline; }
+.sch-num { font-weight: 400; color: var(--text-h); font-size: 14px; } .sch-cell.today .sch-num { color: #b4620d; text-decoration: underline; }
 .sch-chip { display: flex; gap: 6px; align-items: center; border-radius: 12px; padding: 3px 6px; font-size: 11px; line-height: 1.2; }
 
 /* ===== Full-width layout: fill the browser ===== */
@@ -229,3 +229,9 @@ img.logo { border-radius: 50%; display: block; flex: none; }
 .nomalanga-hint button { border: 0; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; padding: 2px; border-radius: 50%; }
 .nomalanga-hint button:hover { background: rgba(0,0,0,.08); }
 .nomalanga-banner { display: none; }
+
+/* Poppins everywhere, including form controls */
+body, button, input, select, textarea, table { font-family: var(--sans); }
+h1, h2, h3, h4 { font-family: var(--heading); }
+/* Poppins Regular (400) only: no faux bold */
+h1, h2, h3, h4, b, strong, th, label, .navbtn.active, .page-title, .kpi b, .sch-dayhead, .sch-num, .avatar { font-weight: 400; }
