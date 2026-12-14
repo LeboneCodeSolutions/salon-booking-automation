@@ -296,3 +296,13 @@ form.panel textarea.train { margin-top: 4px; }
 .chatws-composer input { flex: 1; border: 0; background: transparent; font: inherit; outline: none; padding: 8px 0; }
 .chatws-composer .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 14px; }
 @media (max-width: 860px) { .chatws { grid-template-columns: 1fr; height: auto; } .chatws-items { max-height: 300px; } .chatws-main .thread { max-height: 50vh; } }
+
+/* ===== Train page ===== */
+.panel.pad { padding: 0 20px 18px; } .panel.pad h3 { margin: 0 -20px 8px; }
+.panel.pad textarea, .panel.pad select { width: 100%; box-sizing: border-box; border: 1px solid #e5e5e5; border-radius: 12px; padding: 10px 12px; font: inherit; margin-top: 4px; background: #fff; }
+.panel.pad input:not([type=file]) { border: 1px solid #e5e5e5; border-radius: 12px; padding: 10px 12px; background: #fff; }
+.panel.pad summary { cursor: pointer; padding: 16px 0 8px; color: var(--text-h); }
+.quotes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.quote { display: inline-flex; align-items: center; gap: 6px; background: #d9f2df; color: #1d5a2c; border-radius: 14px; padding: 6px 8px 6px 12px; font-size: 14px; }
+.quote button { border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; color: inherit; border-radius: 50%; }
+.save-agent { display: block; margin: 8px 0 0 auto; padding: 10px 28px; }

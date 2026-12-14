@@ -125,3 +125,7 @@ grant execute on function public.dash_set_booking(uuid, text, text), public.dash
 
 -- Business profile (applied in Supabase as 'business_profile'): public 'branding' bucket writable only by the owner,
 -- get_business() and dash_set_business(name, logo_path, clear_logo); the name is wa_settings.business_name.
+
+-- Train Nomalanga (applied in Supabase as 'agent_profile'): agent_profile(data jsonb, rules text), dash_get_agent_profile(),
+-- dash_set_agent_profile(data, rules) and agent_rebuild_instructions(), which composes wa_settings.extra_instructions
+-- from her identity (name, age, culture, job role, tone, languages, greeting, quotes) plus the salon rules.
