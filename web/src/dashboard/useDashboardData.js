@@ -20,7 +20,7 @@ export function useDashboardData() {
     async function refresh() {
       const [c, p, e] = await Promise.all([
         supabase.from('web_conversations').select('*').order('created_at', { ascending: false }),
-        supabase.from('customer_profiles').select('user_id, full_name, customer_no, phone, phone_verified'),
+        supabase.from('customer_profiles').select('user_id, full_name, customer_no, phone, phone_verified, avatar_path'),
         supabase.from('web_events').select('*').order('id', { ascending: false }).limit(100),
       ])
       if (!alive) return

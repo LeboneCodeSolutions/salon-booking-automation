@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../database/supabaseClient'
+import Avatar from '../components/Avatar'
 import { useRpc } from './useRpc'
 
 export const NETWORKS = [
@@ -18,6 +19,23 @@ export default function ProfilePage({ user, role, data }) {
   useEffect(() => { setName(mine?.full_name ?? '') }, [mine?.full_name])
   useEffect(() => { if (social) setLinks(social) }, [social])
 
+  async function pickPhoto(e) {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setNote('Use a JPG, PNG or WebP picture.'); return }
+    if (file.size > 2 * 1024 * 1024) { setNote('Picture is too big. Keep it under 2 MB.'); return }
+    const path = `${user.id}/avatar-${Date.now()}.${file.type.split('/')[1]}`
+    const up = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type })
+    if (up.error) { setNote(up.error.message); return }
+    const { error } = await supabase.rpc('set_my_avatar', { p_path: path })
+    if (error) { setNote(error.message); return }
+    if (mine?.avatar_path) await supabase.storage.from('avatars').remove([mine.avatar_path])
+    setNote('Profile picture updated.')
+  }
+  async function removePhoto() {
+    if (mine?.avatar_path) await supabase.storage.from('avatars').remove([mine.avatar_path])
+    await supabase.rpc('set_my_avatar', { p_path: null }); setNote('Profile picture removed.')
+  }
   async function saveName(e) {
     e.preventDefault()
     const { error } = await supabase.rpc('update_my_profile', { p_name: name })
@@ -44,6 +62,11 @@ export default function ProfilePage({ user, role, data }) {
       {note && <div className="note">{note}</div>}
       <div className="two">
         <form className="panel" onSubmit={saveName}><h3>Profile</h3>
+          <div className="ev"><Avatar path={mine?.avatar_path} name={name || user.email} size={72} />
+            <span><label className="btn" style={{ display: 'inline-block', margin: 0 }}>Upload picture
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pickPhoto} /></label>
+              {mine?.avatar_path && <button className="btn" type="button" onClick={removePhoto}>Remove</button>}
+              <br /><small className="ref">JPG, PNG or WebP, up to 2 MB</small></span></div>
           <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
           <p className="note">{user.email} · {role}</p>
           <button className="btn primary" type="submit">Save</button></form>

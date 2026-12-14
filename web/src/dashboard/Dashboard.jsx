@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Avatar from '../components/Avatar'
 import { FiBell } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import '../components/chat.css'
@@ -75,7 +76,7 @@ export default function Dashboard({ role, user }) {
             <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search clients by name or ID" aria-label="Search clients" />
           </form>
           <button className="bell" onClick={() => setPage('notifications')} aria-label="Notifications"><FiBell size={20} />{badge > 0 && <span className="badge">{badge}</span>}</button>
-          <button className={"me" + (page === "profile" ? " active" : "")} onClick={() => setPage("profile")} aria-label="My profile"><span className="avatar">{me.slice(0, 1).toUpperCase()}</span><span><b>{me}</b><small>{role}</small></span></button>
+          <button className={"me" + (page === "profile" ? " active" : "")} onClick={() => setPage("profile")} aria-label="My profile"><Avatar path={data.people[user.id]?.avatar_path} name={me} /><span><b>{me}</b><small>{role}</small></span></button>
         </header>
         <main className="dash-main">
           {data.error && <div className="note err">{data.error}</div>}
