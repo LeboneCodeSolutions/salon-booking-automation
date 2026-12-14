@@ -15,18 +15,19 @@ import BillingPage from './BillingPage'
 import ReviewsPage from './ReviewsPage'
 import TrainPage from './TrainPage'
 
-// Navigation. ownerOnly items are hidden from staff (the database also refuses them).
-const NAV = [
-  ['home', 'Home'], ['chats', 'Chats'], ['bookings', 'Bookings'], ['calendar', 'Calendar'],
-  ['clients', 'Client accounts'], ['billing', 'Billing'], ['reviews', 'Reviews'], ['notifications', 'Notifications'],
-  ['staff', 'Staff', true], ['pricing', 'Update pricing', true], ['train', 'Train Nomalanga', true],
-  ['profile', 'Profile'],
+// Navigation, in groups. ownerOnly items are hidden from staff (the database also refuses them).
+const GROUPS = [
+  ['Overview', [['home', 'Dashboard'], ['chats', 'Chats'], ['notifications', 'Notifications']]],
+  ['Bookings', [['bookings', 'Bookings'], ['calendar', 'Calendar'], ['billing', 'Billing']]],
+  ['Clients & team', [['clients', 'Client accounts'], ['reviews', 'Reviews'], ['staff', 'Staff', true]]],
+  ['Business', [['pricing', 'Update pricing', true], ['train', 'Train Nomalanga', true], ['profile', 'Profile']]],
 ]
 
 export default function Dashboard({ role, user }) {
   const [page, setPage] = useState('home')
   const data = useDashboardData()
-  const items = NAV.filter(([, , ownerOnly]) => !ownerOnly || role === 'owner')
+  const [find, setFind] = useState('')
+  const me = data.people[user.id]?.full_name || user.email
   const badge = data.events.filter((e) => e.kind === 'error' || e.kind === 'handover').length
 
   let view
@@ -35,13 +36,15 @@ export default function Dashboard({ role, user }) {
   else if (page === 'calendar') view = <CalendarPage />
   else if (page === 'billing') view = <BillingPage />
   else if (page === 'reviews') view = <ReviewsPage />
-  else if (page === 'clients') view = <ClientsPage />
+  else if (page === 'clients') view = <ClientsPage key={find} initialQuery={find} />
   else if (page === 'notifications') view = <NotificationsPage data={data} />
   else if (page === 'profile') view = <ProfilePage user={user} role={role} data={data} />
   else if (page === 'staff' && role === 'owner') view = <StaffPage user={user} />
   else if (page === 'pricing' && role === 'owner') view = <PricingPage />
   else if (page === 'train' && role === 'owner') view = <TrainPage />
   else view = <HomePage data={data} user={user} role={role} />
+
+  function search(e) { e.preventDefault(); if (find.trim()) setPage('clients') }
 
   return (
     <div className="dash-shell">
@@ -51,17 +54,32 @@ export default function Dashboard({ role, user }) {
         ))}
       </div>
       <nav className="sidenav" aria-label="Dashboard">
-        {items.map(([id, label]) => (
-          <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>
-            {label}{id === 'notifications' && badge > 0 && <span className="badge">{badge}</span>}
-          </button>
+        <div className="brand side-brand"><div className="logo">AH</div><b>African Hair Salon Studio</b></div>
+        {GROUPS.map(([title, items]) => (
+          <div key={title} className="navgroup"><div className="navtitle">{title}</div>
+            {items.filter(([, , ownerOnly]) => !ownerOnly || role === 'owner').map(([id, label]) => (
+              <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>
+                {label}{id === 'notifications' && badge > 0 && <span className="badge">{badge}</span>}
+              </button>
+            ))}
+          </div>
         ))}
-        <button className="navbtn" onClick={() => supabase.auth.signOut()}>Log out</button>
+        <div className="navgroup"><div className="navtitle">Other</div>
+          <button className="navbtn" onClick={() => supabase.auth.signOut()}>Log out</button></div>
       </nav>
-      <main className="dash-main">
-        {data.error && <div className="note err">{data.error}</div>}
-        {view}
-      </main>
+      <div className="dash-right">
+        <header className="dash-top">
+          <form className="top-search" onSubmit={search}>
+            <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search clients by name or ID" aria-label="Search clients" />
+          </form>
+          <button className="bell" onClick={() => setPage('notifications')} aria-label="Notifications">🔔{badge > 0 && <span className="badge">{badge}</span>}</button>
+          <div className="me"><span className="avatar">{me.slice(0, 1).toUpperCase()}</span><span><b>{me}</b><small>{role}</small></span></div>
+        </header>
+        <main className="dash-main">
+          {data.error && <div className="note err">{data.error}</div>}
+          {view}
+        </main>
+      </div>
     </div>
   )
 }

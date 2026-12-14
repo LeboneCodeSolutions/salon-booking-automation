@@ -3,9 +3,9 @@ import { fmtDateTime, matchesQuery } from './people'
 import { useRpc } from './useRpc'
 
 // "Client accounts": every existing and potential client, searchable by name or ID
-export default function ClientsPage() {
+export default function ClientsPage({ initialQuery = '' }) {
   const { data, error } = useRpc('dash_list_clients', {}, 5000)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [filter, setFilter] = useState('all')
 
   const rows = (data ?? []).filter((c) =>

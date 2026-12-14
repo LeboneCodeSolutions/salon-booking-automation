@@ -17,10 +17,10 @@ export default function HomePage({ data, user, role }) {
       <h2 className="page-title">Welcome, {name}</h2>
       <div className="live-note">● Live · refreshes every 3 s{lastSync ? ` · last update ${lastSync.toLocaleTimeString()}` : ''}</div>
       <div className="kpis">
-        <div className="kpi"><span>Chats</span><b>{convs.length}</b></div>
-        <div className="kpi"><span>Need a person (bot off)</span><b>{manual.length}</b></div>
-        <div className="kpi"><span>Upcoming bookings</span><b>{upcoming.length}</b></div>
-        <div className="kpi"><span>Errors logged</span><b>{events.filter((e) => e.kind === 'error').length}</b></div>
+        <div className="kpi peach"><span>Chats</span><b>{convs.length}</b></div>
+        <div className="kpi stone"><span>Need a person (bot off)</span><b>{manual.length}</b></div>
+        <div className="kpi lilac"><span>Upcoming bookings</span><b>{upcoming.length}</b></div>
+        <div className="kpi sage"><span>Errors logged</span><b>{events.filter((e) => e.kind === 'error').length}</b></div>
       </div>
       <div className="two">
         <div className="panel">

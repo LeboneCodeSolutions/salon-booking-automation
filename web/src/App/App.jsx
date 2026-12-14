@@ -27,7 +27,7 @@ export default function App() {
       .then(({ data }) => { setRole(data?.role ?? null); setRoleChecked(true) })
   }, [session])
 
-  if (!session) return <><div className="demo-banner">Demo only: made-up data, no real customers.</div><Login /></>
+  if (!session) return <div className="theme"><div className="demo-banner">Demo only: made-up data, no real customers.</div><Login /></div>
   if (!roleChecked) return <p>Loading…</p>
   if (!role) return (
     <div className="app-shell">
@@ -36,12 +36,14 @@ export default function App() {
     </div>
   )
 
+  if (role !== 'customer') return <div className="theme"><Dashboard role={role} user={session.user} /></div>
+
   return (
-    <div className="app-shell">
+    <div className="theme"><div className="app-shell">
       <div className="topbar">
         <div className="brand"><div className="logo">AH</div><div><b>African Hair Salon Studio</b><p>{session.user.email} · {role}</p></div></div>
       </div>
-      {role === 'customer' ? <CustomerApp user={session.user} /> : <Dashboard role={role} user={session.user} />}
-    </div>
+      <CustomerApp user={session.user} />
+    </div></div>
   )
 }
