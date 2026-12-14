@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../database/supabaseClient'
-import { useBusiness, BrandMark } from '../components/useBusiness'
+import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import Avatar from '../components/Avatar'
 import { useRpc } from './useRpc'
 

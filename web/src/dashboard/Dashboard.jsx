@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useBusiness, BrandMark } from '../components/useBusiness'
+import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import Avatar from '../components/Avatar'
 import { FiBell } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'

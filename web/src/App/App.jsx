@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../database/supabaseClient'
 import { Login } from '../login/Login'
 import CustomerApp from '../customerChat/CustomerApp'
-import { useBusiness, BrandMark } from '../components/useBusiness'
+import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import Dashboard from '../dashboard/Dashboard'
 import '../components/chat.css'
 
