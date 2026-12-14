@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { FiArrowDownRight, FiArrowUpRight, FiMinus } from 'react-icons/fi'
+import { FiArrowDownRight, FiArrowUpRight, FiClock, FiMinus } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import { fmtDateTime, money } from './people'
 import { useRpc } from './useRpc'
 
 // Percent change from `from` to `to`; null when it cannot be worked out
 const change = (from, to) => (from == null || Number(from) === 0 || to == null ? null : ((Number(to) - Number(from)) / Number(from)) * 100)
+
+// 420 minutes -> "7 hours", 90 -> "1 h 30 min"
+const hours = (m) => { const h = Math.floor(m / 60), r = m % 60
+  return h === 0 ? `${r} min` : r === 0 ? `${h} ${h === 1 ? 'hour' : 'hours'}` : `${h} h ${r} min` }
 
 function Badge({ pct, label }) {
   if (pct == null) return <span className="pct none">{label ?? 'No previous price'}</span>
@@ -40,7 +44,8 @@ export default function PricingPage() {
         const draft = typed !== undefined && typed !== '' ? Number(typed) : null
         return (
           <div key={key} className="price-card">
-            <div className="price-top"><b>{r.name}</b><small className="ref">{r.duration_minutes ? Math.round(r.duration_minutes / 60 * 10) / 10 + ' h' : ''}</small></div>
+            <div className="price-top"><b>{r.name}</b></div>
+            {r.duration_minutes > 0 && <div className="price-time"><FiClock size={12} /> Estimated time: {hours(r.duration_minutes)}</div>}
             <div className="price-now">{money(r.price_zar)}</div>
             <div className="price-prev">
               <span>Previous: {r.previous_price != null ? money(r.previous_price) : '-'}</span>
