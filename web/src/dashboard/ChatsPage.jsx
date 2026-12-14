@@ -128,7 +128,7 @@ export default function ChatsPage({ data }) {
             {note && <div className="note err">{note}</div>}
             <form className="chatws-composer" onSubmit={sendReply}>
               <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder={current.bot_enabled ? 'Reply as the team (Nomalanga is still on)' : 'Reply as the team'} maxLength={1000} />
-              <button className="btn primary" type="submit" aria-label="Send"><FiSend size={16} /> Send</button>
+              <button className="btn primary" type="submit" aria-label="Reply"><FiSend size={16} /> Reply</button>
             </form>
           </>
         )}
