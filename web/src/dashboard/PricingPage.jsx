@@ -1,49 +1,73 @@
 import { useState } from 'react'
+import { FiArrowDownRight, FiArrowUpRight, FiMinus } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
-import { money } from './people'
+import { fmtDateTime, money } from './people'
 import { useRpc } from './useRpc'
 
-// Owner only: edit service and hairstyle prices
+// Percent change from `from` to `to`; null when it cannot be worked out
+const change = (from, to) => (from == null || Number(from) === 0 || to == null ? null : ((Number(to) - Number(from)) / Number(from)) * 100)
+
+function Badge({ pct, label }) {
+  if (pct == null) return <span className="pct none">{label ?? 'No previous price'}</span>
+  if (Math.abs(pct) < 0.05) return <span className="pct flat"><FiMinus size={14} /> No change</span>
+  const up = pct > 0
+  return <span className={'pct ' + (up ? 'good' : 'bad')}>{up ? <FiArrowUpRight size={14} /> : <FiArrowDownRight size={14} />}
+    {up ? '+' : ''}{pct.toFixed(1)}%</span>
+}
+
+// Owner only: one card per hairstyle (and service) with the current price, the previous price and the effect of a new price
 export default function PricingPage() {
   const { data, error, reload } = useRpc('dash_list_prices')
-  const [edit, setEdit] = useState({})   // `${kind}:${id}` -> typed value
+  const [edit, setEdit] = useState({})
   const [note, setNote] = useState('')
 
   async function save(kind, item) {
     const key = kind + ':' + item.id
     const price = Number(edit[key])
-    if (!Number.isFinite(price) || price < 0) { setNote('Enter a price of 0 or more.'); return }
+    if (edit[key] === '' || !Number.isFinite(price) || price < 0) { setNote('Enter a price of 0 or more.'); return }
     const { error: err } = await supabase.rpc('dash_set_price', { p_kind: kind, p_id: item.id, p_price: price })
     if (err) { setNote(err.message); return }
-    setNote(`Saved ${item.name}: ${money(price)}`)
+    setNote(`${item.name} is now ${money(price)}.`)
     setEdit(({ [key]: _gone, ...rest }) => rest)
     reload()
   }
 
-  function table(kind, rows) {
-    return (
-      <div className="panel"><h3>{kind === 'service' ? 'Services' : 'Hairstyles'}</h3>
-        <table className="table"><thead><tr><th>Name</th><th>Price (R)</th><th></th></tr></thead><tbody>
-          {(rows ?? []).map((r) => {
-            const key = kind + ':' + r.id
-            return (
-              <tr key={key}><td>{r.name}</td>
-                <td><input type="number" min="0" step="10" value={edit[key] ?? r.price_zar ?? ''}
-                  onChange={(e) => setEdit({ ...edit, [key]: e.target.value })} /></td>
-                <td><button className="btn" disabled={edit[key] === undefined} onClick={() => save(kind, r)}>Save</button></td></tr>
-            )
-          })}
-        </tbody></table></div>
-    )
-  }
+  const cards = (kind, rows) => (
+    <div className="price-grid">
+      {(rows ?? []).map((r) => {
+        const key = kind + ':' + r.id
+        const typed = edit[key]
+        const draft = typed !== undefined && typed !== '' ? Number(typed) : null
+        return (
+          <div key={key} className="price-card">
+            <div className="price-top"><b>{r.name}</b><small className="ref">{r.duration_minutes ? Math.round(r.duration_minutes / 60 * 10) / 10 + ' h' : ''}</small></div>
+            <div className="price-now">{money(r.price_zar)}</div>
+            <div className="price-prev">
+              <span>Previous: {r.previous_price != null ? money(r.previous_price) : '-'}</span>
+              <Badge pct={change(r.previous_price, r.price_zar)} />
+            </div>
+            {r.changed_at && <small className="ref">Changed {fmtDateTime(r.changed_at)}</small>}
+            <div className="price-edit">
+              <input type="number" min="0" step="10" placeholder="New price" value={typed ?? ''} onChange={(e) => setEdit({ ...edit, [key]: e.target.value })} />
+              <button className="btn primary" disabled={draft == null || draft === Number(r.price_zar)} onClick={() => save(kind, r)}>Update</button>
+            </div>
+            {draft != null && draft !== Number(r.price_zar) && (
+              <div className="price-preview">New price vs now: <Badge pct={change(r.price_zar, draft)} label="-" /></div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
 
   return (
     <div>
       <h2 className="page-title">Update salon pricing</h2>
-      <p className="note">Nomalanga quotes these prices to customers straight away.</p>
+      <p className="note">Green means the price went up, red means it went down. Nomalanga quotes the new price straight away.</p>
       {(error || note) && <div className={'note' + (error ? ' err' : '')}>{error || note}</div>}
-      {table('service', data?.services)}
-      {table('hairstyle', data?.hairstyles)}
+      <h3 className="section-title">Hairstyles</h3>
+      {cards('hairstyle', data?.hairstyles)}
+      {(data?.services ?? []).length > 0 && <><h3 className="section-title">Services</h3>{cards('service', data?.services)}</>}
     </div>
   )
 }

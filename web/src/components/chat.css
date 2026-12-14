@@ -306,3 +306,18 @@ form.panel textarea.train { margin-top: 4px; }
 .quote { display: inline-flex; align-items: center; gap: 6px; background: #d9f2df; color: #1d5a2c; border-radius: 14px; padding: 6px 8px 6px 12px; font-size: 14px; }
 .quote button { border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; color: inherit; border-radius: 50%; }
 .save-agent { display: block; margin: 8px 0 0 auto; padding: 10px 28px; }
+
+/* ===== Pricing cards ===== */
+.section-title { margin: 18px 0 10px; font-size: 17px; color: var(--text-h); }
+.price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.price-card { background: #f0f0f0; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; transition: background .2s ease, transform .2s ease; }
+.price-card:hover { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); transform: translateY(-2px); }
+.price-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--text-h); }
+.price-now { font-size: 34px; color: var(--text-h); }
+.price-prev { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.pct { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; padding: 2px 10px; border-radius: 10px; }
+.pct.good { background: #d9f2df; color: #1d5a2c; } .pct.bad { background: #fbd9d9; color: #8a1f1f; }
+.pct.flat, .pct.none { background: #e4e4e4; color: #666; }
+.price-edit { display: flex; gap: 8px; margin-top: 6px; }
+.price-edit input { flex: 1; min-width: 0; border: 1px solid #ddd; border-radius: 12px; padding: 9px 12px; font: inherit; background: #fff; }
+.price-preview { font-size: 13px; display: flex; gap: 8px; align-items: center; }
