@@ -197,3 +197,10 @@ html, body { width: 100%; background: #f0eee9; }
 .theme .chat { max-width: none; }
 .dash { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
 @media (max-width: 860px) { .dash { grid-template-columns: 1fr; } }
+
+/* ===== Chat bubble colours (readable in light and dark browser themes) ===== */
+.bubble.customer { background: #efe9e0; color: #1c1613; }
+.bubble.bot { background: #d9f2df; color: #12301b; border: 1px solid #b7e1c2; }
+.bubble.staff { background: #e4dcf7; color: #2a1d4f; border: 1px solid #cdc1ee; }
+.bubble.notice { background: #fff6dd; color: #5a4a12; }
+.bubble small { opacity: .75; }
