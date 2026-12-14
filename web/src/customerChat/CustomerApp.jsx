@@ -6,6 +6,7 @@ import { stars } from '../dashboard/ReviewsPage'
 import { fmtDateTime, money } from '../dashboard/people'
 import { NETWORKS } from '../dashboard/ProfilePage'
 import { FiUser, FiMessageCircle, FiSmartphone, FiCalendar, FiStar, FiHelpCircle, FiLogOut } from 'react-icons/fi'
+import { FaWhatsapp } from 'react-icons/fa'
 import { useUnread } from '../components/useUnread.js'
 import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import '../components/chat.css'
@@ -156,8 +157,12 @@ function Tutorial({ go }) {
   ]
   return (
     <div className="panel"><h3>How to use this website</h3>
-      <ol>{steps.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ol>
-      <button className="btn" onClick={() => go('whatsapp')}>Link my WhatsApp now</button>
+      <ol className="tutorial-steps">{steps.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ol>
+      <div className="cta-center">
+        <button type="button" className="btn-whatsapp" onClick={() => { go('whatsapp'); window.scrollTo({ top: 0 }) }}>
+          <FaWhatsapp size={22} /> Link my WhatsApp now
+        </button>
+      </div>
     </div>
   )
 }

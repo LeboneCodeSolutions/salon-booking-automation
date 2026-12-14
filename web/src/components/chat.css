@@ -247,3 +247,8 @@ button.me:hover, button.me.active { background: #eeeeee; }
 .table tbody tr:hover { background: #f6f6f6; }
 .profile-icon:hover:not(.active) { background: #eeeeee; color: #1c1613; }
 .bubble.customer { background: #ececec; }
+.tutorial-steps { padding: 4px 24px 8px 40px; line-height: 1.7; }
+.tutorial-steps li { margin-bottom: 8px; }
+.cta-center { display: flex; justify-content: center; padding: 8px 20px 20px; }
+.btn-whatsapp { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 28px; background: #25d366; color: #0b2e1a; font: inherit; font-size: 16px; padding: 12px 28px; cursor: pointer; }
+.btn-whatsapp:hover { background: #1fb858; }
