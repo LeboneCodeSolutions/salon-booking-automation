@@ -321,3 +321,17 @@ form.panel textarea.train { margin-top: 4px; }
 .price-edit { display: flex; gap: 8px; margin-top: 6px; }
 .price-edit input { flex: 1; min-width: 0; border: 1px solid #ddd; border-radius: 12px; padding: 9px 12px; font: inherit; background: #fff; }
 .price-preview { font-size: 13px; display: flex; gap: 8px; align-items: center; }
+
+/* Pricing cards: smaller type so everything fits */
+.price-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.price-card { padding: 14px 16px; gap: 6px; font-size: 13px; }
+.price-top { font-size: 13px; }
+.price-top b { font-weight: 400; overflow-wrap: anywhere; }
+.price-now { font-size: 24px; }
+.price-prev { font-size: 12px; flex-wrap: wrap; gap: 4px; }
+.pct { font-size: 11px; padding: 2px 8px; }
+.price-card small, .price-card .ref { font-size: 11px; }
+.price-edit { gap: 6px; margin-top: 4px; }
+.price-edit input { font-size: 12px; padding: 7px 10px; }
+.price-edit .btn { font-size: 12px; padding: 7px 12px; }
+.price-preview { font-size: 11px; flex-wrap: wrap; }
