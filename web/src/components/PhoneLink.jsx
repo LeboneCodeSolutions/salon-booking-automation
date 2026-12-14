@@ -3,7 +3,7 @@ import { FiCheckCircle, FiX } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 
 // digits only, e.g. 27821234567 (used for the wa.me link)
-const SALON_WA = (import.meta.env.VITE_SALON_WHATSAPP || '').replace(/\D/g, '')
+import { SALON_WA } from './salonContact'
 
 export default function PhoneLink({ userId }) {
   const [profile, setProfile] = useState(null)

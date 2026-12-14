@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FiMic, FiPaperclip, FiSquare } from 'react-icons/fi'
+import { FaWhatsapp } from 'react-icons/fa'
+import { waLink } from '../components/salonContact'
 import { supabase } from '../database/supabaseClient'
 import Attachment from '../components/Attachment'
 import { FiX } from 'react-icons/fi'
@@ -163,9 +165,14 @@ export default function CustomerChat() {
           <span>African Hair Salon Studio
             <small>Open Monday to Sunday · test chat, no real customer data</small>
           </span>
-          <button className="btn" type="button" onClick={() => setShowHours((v) => !v)}>
-            {showHours ? 'Hide hours' : 'Opening hours'}
-          </button>
+          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <a className="btn btn-whatsapp" href={waLink('Hi Nomalanga')} target="_blank" rel="noopener noreferrer">
+              <FaWhatsapp size={16} style={{ verticalAlign: '-3px', marginRight: 6 }} />Chat on WhatsApp
+            </a>
+            <button className="btn" type="button" onClick={() => setShowHours((v) => !v)}>
+              {showHours ? 'Hide hours' : 'Opening hours'}
+            </button>
+          </span>
         </div>
         {showHours && (
           <table className="hours">

@@ -351,3 +351,4 @@ form.panel textarea.train { margin-top: 4px; }
 .sidenav::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 10px; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2240%22%20viewBox%3D%220%200%2010%2040%22%3E%3Cpath%20d%3D%22M5%202%20L9%2010%20L5%2018%20L1%2010%20Z%22%20fill%3D%22%23b5532f%22%2F%3E%3Cpath%20d%3D%22M5%2022%20L9%2030%20L5%2038%20L1%2030%20Z%22%20fill%3D%22%23d9a441%22%2F%3E%3C%2Fsvg%3E"); background-repeat: repeat-y; }
 .sidenav > * { position: relative; z-index: 1; }
+.chat-head .btn-whatsapp { font-size: 13px; padding: 8px 16px; gap: 0; text-decoration: none; white-space: nowrap; }
