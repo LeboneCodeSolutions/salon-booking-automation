@@ -267,3 +267,32 @@ form.panel textarea.train { margin-top: 4px; }
 .kpi.stone:hover { background: #f8f1c8; }
 .kpi.lilac:hover { background: #e7e2f8; }
 .kpi.sage:hover { background: #dff3e6; }
+
+/* ===== Chats workspace: list + conversation ===== */
+.chatws { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; height: calc(100vh - 150px); min-height: 520px; }
+.chatws-list, .chatws-main { background: #fff; border: 1px solid #eee; border-radius: 22px; display: flex; flex-direction: column; min-height: 0; padding: 16px; }
+.chatws-search { display: flex; align-items: center; gap: 8px; background: #f3f3f3; border-radius: 14px; padding: 0 14px; }
+.chatws-search input { flex: 1; border: 0; background: transparent; padding: 11px 0; font: inherit; outline: none; }
+.chatws-filters { display: flex; gap: 6px; margin: 12px 0 6px; flex-wrap: wrap; }
+.chatws-filters button { border: 0; background: #f3f3f3; border-radius: 12px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text-h); }
+.chatws-filters button:hover:not(.on) { background: #e8e8e8; }
+.chatws-filters button.on { background: #1c1613; color: #fff; }
+.chatws-count { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8c8c8c; margin: 10px 4px 6px; }
+.chatws-items { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.chatws-item { display: flex; gap: 12px; align-items: center; text-align: left; border: 0; background: transparent; padding: 10px; border-radius: 16px; cursor: pointer; font: inherit; color: var(--text-h); width: 100%; }
+.chatws-item:hover { background: #f3f3f3; }
+.chatws-item.sel { background: #1c1613; color: #fff; }
+.chatws-item.sel .chatws-prev, .chatws-item.sel small { color: #cfcfcf; }
+.chatws-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.chatws-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chatws-name small { color: #8c8c8c; font-size: 12px; }
+.chatws-prev { color: #7a7a7a; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: 11px; padding: 1px 8px; border-radius: 8px; margin-left: 2px; }
+.chip.green { background: #d9f2df; color: #1d5a2c; } .chip.amber { background: #fbe9c7; color: #7a4b00; } .chip.gray { background: #eeeeee; color: #555; margin: 0 6px 0 0; }
+.chatws-head { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+.chatws-title { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; color: var(--text-h); }
+.chatws-main .thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 4px; min-height: 0; }
+.chatws-composer { display: flex; gap: 8px; align-items: center; background: #f3f3f3; border-radius: 18px; padding: 6px 6px 6px 16px; }
+.chatws-composer input { flex: 1; border: 0; background: transparent; font: inherit; outline: none; padding: 8px 0; }
+.chatws-composer .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 14px; }
+@media (max-width: 860px) { .chatws { grid-template-columns: 1fr; height: auto; } .chatws-items { max-height: 300px; } .chatws-main .thread { max-height: 50vh; } }

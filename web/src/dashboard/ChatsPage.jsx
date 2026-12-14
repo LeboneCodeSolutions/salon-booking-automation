@@ -1,27 +1,47 @@
 import { useEffect, useState } from 'react'
+import { FiSearch, FiSend } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import Attachment from '../components/Attachment'
-import { describe, matchesQuery } from './people'
+import Avatar from '../components/Avatar'
+import { describe, matchesQuery, fmtDateTime } from './people'
 import { POLL_MS } from './useDashboardData'
 
-// Chat list (with search by customer name or ID) and the open conversation
+const FILTERS = [['all', 'All'], ['bot', 'Nomalanga on'], ['manual', 'Needs a person']]
+
+// Two-column chat workspace: searchable list with previews on the left, conversation on the right
 export default function ChatsPage({ data }) {
   const { convs, people, toggleBot } = data
   const [sel, setSel] = useState(null)
   const [msgs, setMsgs] = useState([])
+  const [last, setLast] = useState({})   // conversation id -> latest message
   const [reply, setReply] = useState('')
   const [note, setNote] = useState('')
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('all')
 
   const shown = convs.filter((c) => {
     const d = describe(c, people)
-    return matchesQuery(query, d.name, d.ref, d.phone, c.id)
-  })
-  const selId = sel ?? shown[0]?.id ?? null   // open the first chat until one is picked
+    return (filter === 'all' || (filter === 'bot') === c.bot_enabled) && matchesQuery(query, d.name, d.ref, d.phone, c.id)
+  }).sort((a, b) => new Date(last[b.id]?.created_at ?? b.created_at) - new Date(last[a.id]?.created_at ?? a.created_at))
+  const selId = sel ?? shown[0]?.id ?? null
   const current = convs.find((c) => c.id === selId)
   const who = current ? describe(current, people) : null
+  const avatarOf = (c) => people[c.customer_id]?.avatar_path
 
-  // messages of the open chat: live updates plus the 3-second refresh
+  // latest message of every chat, for the list previews
+  useEffect(() => {
+    let alive = true
+    async function load() {
+      const { data: rows } = await supabase.from('web_messages').select('id, conversation_id, sender, body, created_at, attachment_type').order('id', { ascending: false }).limit(300)
+      if (!alive || !rows) return
+      const m = {}; rows.forEach((r) => { if (!m[r.conversation_id]) m[r.conversation_id] = r })
+      setLast(m)
+    }
+    load()
+    const t = setInterval(load, POLL_MS)
+    return () => { alive = false; clearInterval(t) }
+  }, [])
+
   useEffect(() => {
     if (!selId) return
     let alive = true
@@ -32,8 +52,7 @@ export default function ChatsPage({ data }) {
     load()
     const timer = setInterval(load, POLL_MS)
     const ch = supabase.channel('thread-' + selId)
-      .on('postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'web_messages', filter: `conversation_id=eq.${selId}` }, load)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'web_messages', filter: `conversation_id=eq.${selId}` }, load)
       .subscribe()
     return () => { alive = false; clearInterval(timer); supabase.removeChannel(ch) }
   }, [selId])
@@ -48,53 +67,72 @@ export default function ChatsPage({ data }) {
     if (error) setNote(error.message)
     else setMsgs((cur) => (cur.some((x) => x.id === saved.id) ? cur : [...cur, saved]))
   }
-
   async function toggle(c) { setNote(await toggleBot(c)) }
 
-  return (
-    <div className="dash">
-      <div className="panel">
-        <h3>Chats ({shown.length})</h3>
-        <div className="search">
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by customer name or ID" aria-label="Search chats" />
-        </div>
-        {convs.length === 0 && <div className="note">No chats yet. Sign in as the customer and send a message.</div>}
-        {convs.length > 0 && shown.length === 0 && <div className="note">No chat matches "{query}".</div>}
-        {shown.map((c) => {
-          const d = describe(c, people)
-          return (
-            <div key={c.id} className={'row' + (c.id === selId ? ' sel' : '')} onClick={() => setSel(c.id)}>
-              <span className="grow">{d.name}<small className="ref"> · {d.ref}</small></span>
-              <span className={'tag ' + (c.bot_enabled ? 'on' : 'off')}>{c.bot_enabled ? 'Bot on' : 'Manual'}</span>
-              <button className="btn" onClick={(e) => { e.stopPropagation(); toggle(c) }}>
-                {c.bot_enabled ? 'Turn off' : 'Turn on'}
-              </button>
-            </div>
-          )
-        })}
-      </div>
+  const preview = (c) => {
+    const m = last[c.id]
+    if (!m) return 'No messages yet'
+    const who = m.sender === 'customer' ? '' : m.sender === 'bot' ? 'Nomalanga: ' : 'Team: '
+    return who + (m.body || (m.attachment_type ? 'Attachment' : ''))
+  }
 
-      <div className="panel">
-        <h3>
-          {who ? <>Chat with {who.name} <small className="ref">· ID {who.ref}{who.phone ? ` · +${who.phone}` : ''}</small></> : 'Select a chat'}
-          {current && !current.bot_enabled && ' · Nomalanga is off, you reply'}
-        </h3>
-        <div className="thread">
-          {msgs.map((m) => (
-            <div key={m.id} className={'bubble ' + m.sender + (m.is_notice ? ' notice' : '')}>
-              {m.attachment_path && <Attachment path={m.attachment_path} type={m.attachment_type} />}
-              {m.body}
-              <small>{m.sender === 'bot' ? 'Nomalanga (AI)' : m.sender}</small>
-            </div>
-          ))}
+  return (
+    <div className="chatws">
+      <aside className="chatws-list">
+        <div className="chatws-search"><FiSearch size={16} />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by customer name or ID" aria-label="Search chats" /></div>
+        <div className="chatws-filters">
+          {FILTERS.map(([id, label]) => <button key={id} className={filter === id ? 'on' : ''} onClick={() => setFilter(id)}>{label}</button>)}
         </div>
-        {note && <div className="note err">{note}</div>}
-        <form className="composer" onSubmit={sendReply}>
-          <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Reply as the team" maxLength={1000} disabled={!selId} />
-          <button className="btn primary" type="submit" disabled={!selId}>Send</button>
-        </form>
-      </div>
+        <div className="chatws-count">Chats · {shown.length}</div>
+        <div className="chatws-items">
+          {convs.length === 0 && <div className="note">No chats yet. Sign in as the customer and send a message.</div>}
+          {convs.length > 0 && shown.length === 0 && <div className="note">No chat matches.</div>}
+          {shown.map((c) => {
+            const d = describe(c, people)
+            return (
+              <button key={c.id} className={'chatws-item' + (c.id === selId ? ' sel' : '')} onClick={() => setSel(c.id)}>
+                <Avatar path={avatarOf(c)} name={d.name} size={44} />
+                <span className="chatws-meta">
+                  <span className="chatws-name">{d.name} <small>{d.ref}</small>
+                    <span className={'chip ' + (c.bot_enabled ? 'green' : 'amber')}>{c.bot_enabled ? 'Nomalanga' : 'Needs you'}</span></span>
+                  <span className="chatws-prev">{preview(c)}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </aside>
+
+      <section className="chatws-main">
+        {!current && <div className="note">Select a chat.</div>}
+        {current && (
+          <>
+            <header className="chatws-head">
+              <Avatar path={avatarOf(current)} name={who.name} size={56} />
+              <div className="chatws-title"><b>{who.name}</b>
+                <span><span className="chip gray">ID {who.ref}</span>{who.phone && <span className="chip gray">+{who.phone}</span>}
+                  <span className="chip gray">Since {fmtDateTime(current.created_at)}</span></span></div>
+              <button className={'btn' + (current.bot_enabled ? '' : ' primary')} onClick={() => toggle(current)}>
+                {current.bot_enabled ? 'Take over from Nomalanga' : 'Hand back to Nomalanga'}</button>
+            </header>
+            <div className="thread">
+              {msgs.map((m) => (
+                <div key={m.id} className={'bubble ' + m.sender + (m.is_notice ? ' notice' : '')}>
+                  {m.attachment_path && <Attachment path={m.attachment_path} type={m.attachment_type} />}
+                  {m.body}
+                  <small>{m.sender === 'bot' ? 'Nomalanga (AI)' : m.sender} · {fmtDateTime(m.created_at)}</small>
+                </div>
+              ))}
+            </div>
+            {note && <div className="note err">{note}</div>}
+            <form className="chatws-composer" onSubmit={sendReply}>
+              <input value={reply} onChange={(e) => setReply(e.target.value)} placeholder={current.bot_enabled ? 'Reply as the team (Nomalanga is still on)' : 'Reply as the team'} maxLength={1000} />
+              <button className="btn primary" type="submit" aria-label="Send"><FiSend size={16} /> Send</button>
+            </form>
+          </>
+        )}
+      </section>
     </div>
   )
 }
