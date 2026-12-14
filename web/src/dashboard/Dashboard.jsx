@@ -18,7 +18,7 @@ import TrainPage from './TrainPage'
 
 // Navigation, in groups. ownerOnly items are hidden from staff (the database also refuses them).
 const GROUPS = [
-  ['Overview', [['home', 'Dashboard'], ['chats', 'Chats'], ['notifications', 'Notifications']]],
+  ['Overview', [['home', 'Dashboard'], ['chats', 'Chats']]],
   ['Bookings', [['bookings', 'Bookings'], ['calendar', 'Calendar'], ['billing', 'Billing']]],
   ['Clients & team', [['clients', 'Client accounts'], ['reviews', 'Reviews'], ['staff', 'Staff', true]]],
   ['Business', [['pricing', 'Update pricing', true], ['train', 'Train Nomalanga', true]]],
@@ -56,11 +56,12 @@ export default function Dashboard({ role, user }) {
       </div>
       <nav className="sidenav" aria-label="Dashboard">
         <div className="brand side-brand"><div className="logo">AH</div><b>African Hair Salon Studio</b></div>
-        {GROUPS.map(([title, items]) => (
+        {GROUPS.map(([title, all]) => ({ title, items: all.filter(([, , ownerOnly]) => !ownerOnly || role === 'owner') }))
+          .filter((g) => g.items.length > 0).map(({ title, items }) => (
           <div key={title} className="navgroup"><div className="navtitle">{title}</div>
-            {items.filter(([, , ownerOnly]) => !ownerOnly || role === 'owner').map(([id, label]) => (
+            {items.map(([id, label]) => (
               <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>
-                {label}{id === 'notifications' && badge > 0 && <span className="badge">{badge}</span>}
+                {label}
               </button>
             ))}
           </div>
