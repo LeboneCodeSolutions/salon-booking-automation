@@ -214,3 +214,5 @@ html, body { background: #ffffff; }
 .top-search input, .sch-range, .seg { background: #f5f5f5; }
 .table select, .table input, .theme select { background: #ffffff; }
 .sidenav, .dash-top { border-color: #eeeeee; }
+button.me { border: 0; background: transparent; font: inherit; cursor: pointer; text-align: left; padding: 4px 8px; border-radius: 14px; }
+button.me:hover, button.me.active { background: #f5f5f5; }

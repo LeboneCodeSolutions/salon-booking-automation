@@ -21,7 +21,7 @@ const GROUPS = [
   ['Overview', [['home', 'Dashboard'], ['chats', 'Chats'], ['notifications', 'Notifications']]],
   ['Bookings', [['bookings', 'Bookings'], ['calendar', 'Calendar'], ['billing', 'Billing']]],
   ['Clients & team', [['clients', 'Client accounts'], ['reviews', 'Reviews'], ['staff', 'Staff', true]]],
-  ['Business', [['pricing', 'Update pricing', true], ['train', 'Train Nomalanga', true], ['profile', 'Profile']]],
+  ['Business', [['pricing', 'Update pricing', true], ['train', 'Train Nomalanga', true]]],
 ]
 
 export default function Dashboard({ role, user }) {
@@ -74,7 +74,7 @@ export default function Dashboard({ role, user }) {
             <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search clients by name or ID" aria-label="Search clients" />
           </form>
           <button className="bell" onClick={() => setPage('notifications')} aria-label="Notifications"><FiBell size={20} />{badge > 0 && <span className="badge">{badge}</span>}</button>
-          <div className="me"><span className="avatar">{me.slice(0, 1).toUpperCase()}</span><span><b>{me}</b><small>{role}</small></span></div>
+          <button className={"me" + (page === "profile" ? " active" : "")} onClick={() => setPage("profile")} aria-label="My profile"><span className="avatar">{me.slice(0, 1).toUpperCase()}</span><span><b>{me}</b><small>{role}</small></span></button>
         </header>
         <main className="dash-main">
           {data.error && <div className="note err">{data.error}</div>}
