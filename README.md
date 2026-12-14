@@ -2,6 +2,8 @@
 
 A WhatsApp and web booking system for a hair salon. Clients chat with **Nomalanga**, an AI booking assistant, to book, change or cancel appointments at any hour. The owner and staff run the salon from a dashboard and can step into any chat.
 
+> **Disclaimer.** This is a demonstration project. All clients, bookings, prices and chats in the live site are made-up test data; please do not enter real personal details. The WhatsApp number is a Meta test number, so only people added as test recipients can message it. Nomalanga is an AI assistant, not a person, and she says so when asked; a team member can take over any chat at any time. Salon-owner comments in the walkthrough are used with her permission.
+
 **Live site:** https://lebonecodesolutions.github.io/salon-booking-automation/
 **Test logins:** one account each for owner, staff and customer. The passwords are not stored in this repository; they are sent to the assessors by email.
 
