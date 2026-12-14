@@ -1,271 +1,239 @@
-# Salon Booking Automation
+# African Hair Salon Studio: booking assistant
 
-WhatsApp-based salon booking automation built with n8n, enabling clients to create, confirm, cancel, and enquire about appointments through an AI-powered chatbot.
+A WhatsApp and web booking system for a hair salon. Clients chat with **Nomalanga**, an AI booking assistant, to book, change or cancel appointments at any hour. The owner and staff run the salon from a dashboard and can step into any chat.
 
----
-
-## Problem Statement
-
-The salon's existing appointment management process relies heavily on manual intervention from the salon owner. From the moment a client requests an appointment, the owner is responsible for communicating with the client, checking the booking calendar for availability, confirming appointment details, creating calendar entries, and manually handling booking modifications or cancellations.
-
-This creates an unnecessary administrative workload, requiring the owner to dedicate significant time to repetitive booking-related activities that could otherwise be automated. It also introduces potential inefficiencies, such as delayed responses, scheduling conflicts, missed booking requests, and reduced availability to attend to other important business operations.
-
-Following discussions and an analysis of the salon's existing booking process, an opportunity was identified to automate the entire appointment management lifecycle, from the initial client enquiry through to booking confirmation, modification, cancellation, and appointment management.
-
-The objective is to introduce an automated booking workflow that allows clients to independently interact with a conversational assistant through WhatsApp, while the system handles the underlying scheduling operations and calendar management.
-
-By automating routine booking interactions for clients who already know which services they require and when they would like to book, the salon owner can shift their attention away from administrative tasks and focus on broader business operations, customer experience, and clients who require personalised assistance or human intervention.
-
-Ultimately, the goal is to minimise manual involvement in routine appointment management while maintaining an efficient, reliable, and client-friendly booking experience.
+**Live site:** https://lebonecodesolutions.github.io/salon-booking-automation/
+**Test logins:** one account each for owner, staff and customer. The passwords are not stored in this repository; they are sent to the assessors by email.
 
 ---
 
-## Objectives
+## Contents
 
-- Automate the salon's appointment booking process.
-- Allow clients to interact with the booking system through WhatsApp.
-- Enable clients to request new appointments.
-- Automate appointment availability checking.
-- Confirm bookings and create calendar entries automatically.
-- Allow clients to enquire about existing bookings.
-- Support appointment cancellations and modifications.
-- Use AI to interpret natural-language client messages.
-- Process image-based enquiries, including hairstyle identification and image analysis.
-- Reduce the salon owner's administrative workload.
-- Escalate complex enquiries to the salon owner when human intervention is required.
+1. [The problem](#the-problem)
+2. [How to use the site](#how-to-use-the-site)
+3. [Booking rules](#booking-rules)
+4. [How it works](#how-it-works)
+5. [Run it yourself](#run-it-yourself)
+6. [Deploy to GitHub Pages](#deploy-to-github-pages)
+7. [Make.com scenarios](#makecom-scenarios)
+8. [Database](#database)
+9. [Security](#security)
+10. [Troubleshooting](#troubleshooting)
+11. [Repository layout](#repository-layout)
+12. [What is next](#what-is-next)
 
 ---
 
-## Technologies & Integrations
+## The problem
 
-### Core Platforms
+Independent salons take bookings by hand in WhatsApp. Replies come hours late, long braiding sessions get double-booked, deposits and price changes live in chat history, and the owner cannot see at a glance who is waiting or what is booked. This project automates the routine booking conversation and gives the team one place to see and manage everything, so the owner can spend time on clients who need a person.
 
-| Technology | Purpose |
+---
+
+## How to use the site
+
+Open the live site and sign in or create an account. What you see depends on your role.
+
+### Customer
+
+Anyone who signs up with a first name, surname and email is a customer.
+
+| Menu item | What it does |
 |---|---|
-| n8n | Workflow automation and orchestration |
-| WhatsApp Business Platform | Client communication interface |
-| Meta for Developers | Application registration and integration management |
-| Meta Graph API | WhatsApp API communication and messaging operations |
-| Google Gemini | AI-powered text classification, image recognition, and processing |
-| Anthropic Claude | AI agent reasoning and conversational processing |
-| JSON | Workflow configuration, data exchange, and message structuring |
+| **Chat** | Talk to Nomalanga to ask about styles and prices, book, reschedule or cancel. Send a photo of a hairstyle and she identifies it. Say "I want a person" and the team takes over. A badge shows unread replies. |
+| **WhatsApp** | Link your phone number so Nomalanga recognises you on WhatsApp too. Logging out of the site never unlinks WhatsApp. |
+| **My bookings** | Upcoming and potential bookings, and past ones. |
+| **Reviews** | Read reviews and post your own. |
+| **How it works** | A short guide to the site and to linking WhatsApp. |
+| **Profile icon (top right)** | First name, surname, date of birth, profile picture, password. |
 
-### Prerequisites & Technical Requirements
+If the owner has added social links (Facebook, Instagram, TikTok and so on), they appear as buttons at the top. Links that are not filled in are hidden.
 
-Building, configuring, and maintaining this automation requires familiarity with the following:
+### Staff
 
-- REST APIs and HTTP requests.
-- API authentication and credential management.
-- Webhooks and event-driven architecture.
-- JSON data structures and manipulation.
-- Meta for Developers application configuration.
-- Meta Graph API integration.
-- WhatsApp Business Platform configuration.
-- n8n workflow development, expressions, nodes, and sub-workflows.
-- AI model integration and prompt engineering.
-- Google Gemini API integration.
-- Anthropic API integration.
+A simpler dashboard. The owner adds staff; nobody can make themselves staff at sign-up.
 
-### Required API Credentials
-
-| Integration | Required Credentials / Configuration |
+| Menu item | What it does |
 |---|---|
-| Meta / WhatsApp | Access Token |
-| WhatsApp Business | Phone Number ID |
-| WhatsApp Business | WhatsApp Business Account ID |
-| Meta Developer Application | App ID and App Secret |
-| WhatsApp Webhooks | Callback URL and Verify Token |
-| Google Gemini | API Key |
-| Anthropic Claude | API Key |
+| **Dashboard** | Your home: chat counts, next bookings, who is waiting for a person. |
+| **Chats** | All client chats. Search by name or ID, filter (All, Nomalanga on, Needs a person), switch Nomalanga off for a chat to take over, and **Reply**. |
+| **Bookings** | Confirmed, potential and cancelled bookings. Record deposits, cancel, and open **View all bookings** for the shared Google Sheet. |
+| **Calendar** | Day, Week and Month views with booked and available days. |
+| **Billing** | Outstanding payments. |
+| **Client accounts** | Existing and potential clients. |
+| **Reviews** | Client reviews. |
+| **Bell and profile icon (top right)** | Notifications (new chat, chat needing a person, new booking) and your profile and picture. |
 
-All API credentials, access tokens, application secrets, and webhook verification tokens must be securely configured within n8n and must not be committed to version control.
+### Owner
 
----
+Everything staff can do, plus:
 
-## Workflow Architecture
-
-The automation uses WhatsApp as the primary communication channel between clients and the salon's AI assistant.
-
-Incoming messages are received through a WhatsApp webhook and processed within n8n. The workflow extracts and structures the incoming message data before classifying and routing it to the appropriate processing pipeline.
-
-The system separates incoming messages into dedicated processing workflows:
-
-- **Image Processing Workflow:** Handles image-based enquiries, image analysis, and hairstyle recognition.
-- **Text Processing Workflow:** Handles text-based client requests, enquiry classification, AI-assisted responses, and booking-related conversational interactions.
-
-AI models are integrated into the processing pipelines to interpret client requests and generate contextual responses.
-
-The system is designed to evolve into a fully automated appointment management solution, incorporating calendar availability checking, booking creation, cancellation, modification, conversational memory, and human handover.
-
----
-
-## Current Development Status
-
-| Component | Status |
+| Menu item | What it does |
 |---|---|
-| WhatsApp webhook integration | Implemented |
-| Incoming message processing | Implemented |
-| Message data extraction and structuring | Implemented |
-| Message classification and routing | In development |
-| Image processing workflow | Functional |
-| Hairstyle recognition | Functional |
-| Image analysis | Functional |
-| Text classification | In development |
-| AI conversational agent | In development |
-| Conversational memory | Planned |
-| Calendar integration | Planned |
-| Appointment availability checking | Planned |
-| Automated booking creation | Planned |
-| Appointment cancellation | Planned |
-| Appointment modification | Planned |
-| Human handover | Planned |
+| **Staff** | Add a staff member by email. If they already have an account they become staff now; otherwise the first time they sign up with that email. Remove staff access. The team list shows profile pictures. |
+| **Update pricing** | One card per hairstyle with the current price, the previous price and a green (up) or red (down) percentage change. Type a new price and press **Update**. **Add hairstyle** creates a new style with its price and estimated time. Nomalanga quotes new prices straight away. |
+| **Train Nomalanga** | Set her age, culture and identity, job role, tone, languages, greeting and example quotes. The form rebuilds her instructions. She always says she is an AI if sincerely asked. |
+| **Profile icon** | Business name and logo, social links, your own picture and password. |
+
+### Everyone
+
+- **Forgot password?** on the login page sends a reset email.
+- The side menus carry a Kente and Mudcloth-style pattern in terracotta, ochre and green.
 
 ---
 
-## Future Improvements
+## Booking rules
 
-- Implement persistent conversational memory.
-- Integrate salon appointment calendars.
-- Automate availability checking.
-- Implement appointment creation and confirmation.
-- Implement appointment cancellation and modification.
-- Improve AI intent classification.
-- Introduce human handover for complex client requests.
-- Implement error handling and workflow monitoring.
-- Improve conversation context retention.
-- Implement validation to prevent conflicting bookings.
-- Introduce logging and analytics for workflow performance.
+These are enforced in the database, so the assistant cannot break them.
+
+- Open every day, 08:00 to 18:00.
+- At most **15 clients at the same time**.
+- A **25% deposit** secures a booking.
+- Styles longer than **6 hours**: at most **4 may start in the morning** (before 12:00) and **4 in the afternoon** each day. Other styles can start at any time the salon is open.
+- A booking must finish by closing time.
 
 ---
 
-## Security Considerations
+## How it works
 
-- Store API credentials securely within n8n.
-- Never expose access tokens, API keys, or application secrets in committed files.
-- Avoid committing sensitive webhook URLs or verification tokens.
-- Validate incoming webhook requests.
-- Apply appropriate access control to workflow configurations.
-- Protect client information and appointment data.
-- Ensure AI workflows only receive information required to process a client's request.
+```
+Client (WhatsApp or website)
+        |
+        v
+  Make.com scenario  <---- Gemini (replies, hairstyle photos)
+        |
+        v
+  Supabase (Postgres, Auth, Storage, Realtime, Edge Functions)
+        ^
+        |
+  React dashboard (GitHub Pages)  <---- owner, staff, customers
+```
 
----
-
-## Repository Structure
-
-Workflow exports are maintained in JSON format to support version control, documentation, backup, and workflow portability.
-
-The repository may contain the main workflow alongside independently maintained sub-workflows for specific processing responsibilities, including image analysis and text-based AI processing.
-
----
-
-## Project Status
-
-This project is actively under development. Current work focuses on implementing and refining WhatsApp message processing, AI-based classification, image recognition, and conversational interaction before integrating the complete appointment booking lifecycle.
+- **Web app:** React 19 and Vite, using `@supabase/supabase-js`, `react-icons` and Poppins. Hosted free on GitHub Pages.
+- **Backend:** Supabase. Tables have row-level security, and the dashboard calls `SECURITY DEFINER` functions that check the caller's role inside.
+- **Automation:** Make.com scenarios receive WhatsApp and web-chat messages, ask Gemini for a reply, and call database functions to create, move or cancel bookings.
+- **AI:** Google Gemini writes replies and identifies hairstyles from photos.
 
 ---
 
-## Migration to Make.com + Gemini (December 2026)
+## Run it yourself
 
-The automation now runs on **Make.com** instead of n8n. n8n's free trial restricts usage once it ends, whereas Make's free plan lets the salon keep running and building automations at no cost. The original n8n exports are kept in this repo for reference.
+You need Node 22 or newer and a Supabase project.
 
-The "brain" of the assistant is now **Google Gemini** (`gemini-3.5-flash-lite`) instead of Anthropic Claude. Gemini handles both the conversation and the hairstyle photo analysis.
+```bash
+git clone https://github.com/LeboneCodeSolutions/salon-booking-automation.git
+cd salon-booking-automation/web
+cp .env.example .env        # then fill in the three values below
+npm install
+npm run dev                 # http://localhost:5173
+```
 
-### Make scenarios (`make-scenarios/`)
+`web/.env`:
 
-| File | Purpose |
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+VITE_SALON_WHATSAPP=27000000000
+```
+
+Use the **publishable** key only. Never put a secret key in the web app. `VITE_SALON_WHATSAPP` is the salon's WhatsApp number in digits; it powers the "Link my WhatsApp" button.
+
+Other commands: `npm run build` (production build into `web/dist`), `npm run lint`.
+
+### Set up the database
+
+Apply the files in `supabase/migrations/` in date order in the Supabase SQL editor, then deploy the Edge Functions in `supabase/functions/` (`chat-relay`, `booking-service`). Some later changes were applied directly in Supabase; they are listed as comments at the end of `20261214_staff_social_billing_reviews.sql` and in `CHANGELOG.md`.
+
+Create the first owner by signing up on the site, then in Supabase run:
+
+```sql
+insert into user_roles (user_id, role)
+select id, 'owner' from auth.users where email = 'you@example.com'
+on conflict (user_id) do update set role = 'owner';
+```
+
+---
+
+## Deploy to GitHub Pages
+
+The workflow `.github/workflows/deploy-pages.yml` builds `web/` and publishes it on every push to `main`.
+
+One-time setup in the GitHub repo:
+
+1. **Settings > Pages > Source:** GitHub Actions.
+2. **Settings > Secrets and variables > Actions:** add secrets `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, and optionally the variable `VITE_SALON_WHATSAPP`.
+3. In Supabase: **Authentication > URL Configuration**, set **Site URL** to the Pages address and add it to **Redirect URLs**. Without this, password-reset emails point to the wrong place.
+
+---
+
+## Make.com scenarios
+
+Blueprints live in `make-scenarios/`. Import each with **Scenario > ... > Import Blueprint** and replace every placeholder in its `Config` module with your own values.
+
+| Scenario | Purpose |
 |---|---|
-| `salon-booking-whatsapp-assistant.blueprint.json` | Main flow: WhatsApp trigger, Supabase turn logging, Gemini reply, booking create/cancel/reschedule, owner notifications |
-| `hairstyle-classifier-subscenario.blueprint.json` | Called by the main flow for photos. Returns Style name, Color and Key features only |
-| `appointment-reminders.blueprint.json` | Every 15 minutes, sends WhatsApp reminder templates for upcoming bookings |
+| Web Chat Assistant | Handles messages typed on the website |
+| WhatsApp Assistant | Handles WhatsApp messages: Gemini reply, booking create, cancel and reschedule, hand-over to the owner |
+| Hairstyle Classifier | Called for photos; returns style name, colour and key features |
+| Appointment Reminders | Every 15 minutes, sends WhatsApp reminders for upcoming bookings |
 
-All values in the `Config` module of each blueprint are placeholders. Import a blueprint into Make (Scenario > ... > Import Blueprint), then fill in your own values. Secrets must stay in Make and never be committed; `.gitignore` blocks common secret files.
+The free Make plan allows two active scenarios, so Web Chat Assistant and WhatsApp Assistant are the two to keep on. Make switches a scenario off after repeated errors; an expired WhatsApp token is the usual cause.
 
-### Backend
-
-Supabase (Postgres) stores clients, inquiries, services and bookings. The Make scenarios call its `wa_*` RPC functions (`wa_start_turn`, `wa_build_claude_request`, `wa_finish_turn`, `wa_create_booking`, `wa_cancel_booking`, `wa_reschedule_booking`, `wa_due_reminders`, and so on). The database schema and functions are not exported in this repo yet.
-
-### Receptionist behaviour
-
-- Persona: receptionist for African Hair Salon Studio (braiding, Bohemian & Goddess braids, wig installs and maintenance).
-- Identifies the style, lists available lengths, gives the average duration, and suggests free slots based on the booked-slots calendar.
-- Open Monday to Sunday, 08:00 to 18:00. Styles longer than 4 hours must start in the morning (before 12:00).
-- Short, friendly, human replies.
+To receive WhatsApp messages you need a Meta developer app with the WhatsApp product, a phone number, and an access token, connected through the **WhatsApp Business Cloud > Watch Events** trigger.
 
 ---
 
-## Setup requirements and how this was built
+## Database
 
-### Meta business app (required)
+Main tables: `wa_clients`, `wa_hairstyles`, `wa_services`, `wa_bookings`, `customer_profiles`, `user_roles`, `staff_invites`, `reviews`, `price_history`, `agent_profile`, `wa_settings`, and the chat tables for the website.
 
-This workflow needs a **Meta (Facebook) developer app connected to WhatsApp**:
-
-1. Create a Meta business app at Meta for Developers.
-2. Add the **WhatsApp** product to the app and complete the WhatsApp integration (phone number, business account, access token).
-3. In Make, use the **WhatsApp Business Cloud > Watch Events** trigger. It asks you to create a webhook and connect your business or business app to it. Once the webhook is registered with Meta, the scenario can run.
-
-Without a Meta app that is specifically connected to WhatsApp, the trigger never receives messages.
-
-### Graph API knowledge
-
-Working knowledge of the **Meta Graph API** is needed to make API requests that check the app is registered to the business account on Meta (for example, confirming the phone number ID, the WhatsApp Business Account ID and the allowed recipient list). Most of the debugging on this project was done through Graph API requests.
-
-### Supabase as the knowledge base
-
-A **Supabase** database stores every previous chat and query: clients, inquiries, bookings and services. That history is fed back into the **Gemini API** on each turn, so it acts as Gemini's knowledge base and conversational memory.
-
-### Debugging tools
-
-Anthropic's **Claude** was used as a tool to help debug and make the relevant changes to the scenarios and database when needed. The assistant itself runs on Gemini.
+Client IDs are shown as `C-0001` for website customers and `W-<number>` for clients who only use WhatsApp. Booking rules live in `wa_slot_error`; business settings such as the 6-hour limit are rows in `wa_settings`. `agent_rebuild_instructions` turns the Train Nomalanga form into her system prompt.
 
 ---
 
-## Booking microservice (Supabase Edge Function)
+## Security
 
-`supabase/functions/booking-service` is a small HTTPS service that owns calendar and booking logic. The Make scenario's create / cancel / reschedule routes call it instead of talking to the database and Google Calendar step by step.
+- No keys, tokens or passwords are committed. The web app holds only the publishable Supabase key, which is safe to expose.
+- Secrets live in Make (the `Config` module), Supabase Edge Function secrets and GitHub Actions secrets.
+- Owner-only actions (pricing, staff, training, business profile) check the role inside the database function, not only in the browser.
+- Staff can only be added by the owner. Customers cannot promote themselves.
+- Rotate any key that has appeared in logs or screenshots.
 
-| Action | What it does |
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause and fix |
 |---|---|
-| `availability` | Free slots for a style, from opening hours, seats per slot and the "long styles start before 12:00" rule |
-| `create` / `cancel` / `reschedule` | Runs the booking rules in Supabase, then syncs the event to Google Calendar |
-| `confirm_deposit` | Marks a booking's deposit as paid, waived or pending |
-
-- **Seats per slot:** `wa_settings.capacity` (15) clients can book the same time. Bookings overlapping a slot count against it.
-- **Deposits:** each booking stores its price and a deposit (`wa_settings.deposit_percent`, default 25%). The confirmation asks the client to send proof of payment, and the owner marks it paid.
-- **Google Calendar:** deploy `calendar-apps-script/Code.gs` as a web app, then set `CALENDAR_WEBAPP_URL` and `CALENDAR_SECRET` as function secrets. Until then bookings work and calendar sync is skipped.
-- **Security:** requests need the header `x-service-secret` matching the `BOOKING_SERVICE_SECRET` function secret (also stored in Make as `BOOKING_SERVICE_SECRET`).
-- The SQL changes are in `supabase/migrations/`.
-
+| Blank page or "invalid supabaseUrl" in the console | The repo secrets `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are missing or wrong. Fix them and re-run the Pages workflow. |
+| Old design after an update | Hard-refresh the browser (Cmd+Shift+R or Ctrl+Shift+R). |
+| Password-reset email opens the wrong page | Set the Supabase **Site URL** and **Redirect URLs** to the Pages address. |
+| Nomalanga stops replying on WhatsApp | The WhatsApp token has expired, or Make switched the scenario off. Renew the token in the `Config` module and turn the scenario back on. |
+| "Link my WhatsApp" opens the wrong number | Set `VITE_SALON_WHATSAPP` (digits only, with country code) and redeploy. |
+| `git pull` fails after the history was cleaned | Re-clone, or run `git fetch` then `git reset --hard origin/main` (this discards unpushed local changes). |
 
 ---
 
-## Web app (customer chat + staff dashboard)
+## Repository layout
 
-`web/` is a React (Vite) app on top of the same Supabase database and Make/Gemini bot. Customers chat (and can link their WhatsApp number); staff and the owner monitor chats, switch the bot on or off per chat and get live notifications.
+```
+web/                    React app (src/App, components, customerChat, dashboard, login, database)
+supabase/migrations/    SQL migrations, in date order
+supabase/functions/     Edge Functions: chat-relay, booking-service
+make-scenarios/         Make.com blueprints (placeholders only)
+calendar-apps-script/   Google Apps Script web app that writes bookings to a Google Calendar
+docs/                   Test report and changelog
+Sub-Workflows/, salon-booking-automation.json
+                        Original n8n prototype, kept for reference; the live system uses Make.com
+.github/workflows/      GitHub Pages deployment
+```
 
-### Run it locally
-1. `cd web && npm install`
-2. Copy `.env.example` to `.env.local` and fill in your own values (never commit this file):
-   - `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (from Supabase, Project Settings, API; the *publishable* key only)
-   - `VITE_SALON_WHATSAPP` (the salon's WhatsApp number, digits only; used for the "Open WhatsApp" button)
-3. `npm run dev` and open the address Vite prints.
+---
 
-### Set up the backend
-1. Run the files in `supabase/migrations/` in order (web chat schema, then phone link).
-2. Deploy `supabase/functions/chat-relay` (verify JWT on) and insert the Make webhook URL: `insert into web_private_config (key, value) values ('make_webhook_url', '<your Make web chat webhook URL>');`
-3. Create the Make scenario "Salon Booking - Web Chat Assistant" (webhook, then the same Gemini and Supabase steps as the WhatsApp scenario, ending in `web_apply`) and keep your keys in its Config module only.
-4. In Supabase Auth, create three test users and give them roles in `user_roles` (`customer`, `staff`, `owner`).
+## What is next
 
-### Test access (for assessors)
-Use made-up test data only. Test accounts (passwords are sent to assessors by email, not stored in this repository):
-
-| Role | Email |
-|---|---|
-| Customer | `customer@salon-demo.test` |
-| Staff | `staff@salon-demo.test` |
-| Owner | `owner@salon-demo.test` |
-
-Customers can also create their own account with "Create an account".
-
-### Security notes
-- Row Level Security is enabled on every table: customers only see their own chat; staff and owners see all chats; the Make webhook URL and all keys stay server-side.
-- Only the publishable Supabase key is used in the browser. Secret keys, WhatsApp tokens and the Gemini key live only in Make and Supabase function secrets.
+- Link the dashboard calendar to Google Calendar.
+- Add confirmed bookings to the shared Google Sheet automatically.
+- Let Nomalanga remember each client's likes and dislikes.
+- Online deposit payments.
+- Pilot with the salon and measure after-hours bookings, reply time and no-shows.
