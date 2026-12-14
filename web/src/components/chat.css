@@ -347,15 +347,7 @@ form.panel textarea.train { margin-top: 4px; }
 .price-add input { border: 1px solid #ddd; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13px; background: #fff; min-width: 0; }
 
 /* African-inspired side menu: faint Kente / Mudcloth-style diamonds and zigzags, plus a diamond strip on the edge */
-.sidenav {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56"%3E %3Cg fill="none" stroke-width="1.4"%3E %3Cpath d="M28 4 L48 28 L28 52 L8 28 Z" stroke="%23b5532f" stroke-opacity=".16"/%3E %3Cpath d="M28 16 L38 28 L28 40 L18 28 Z" stroke="%23d9a441" stroke-opacity=".24"/%3E %3Cpath d="M0 2 L7 8 L14 2 L21 8 L28 2 L35 8 L42 2 L49 8 L56 2" stroke="%233f7d4e" stroke-opacity=".16"/%3E %3Cpath d="M0 54 L7 48 L14 54 L21 48 L28 54 L35 48 L42 54 L49 48 L56 54" stroke="%233f7d4e" stroke-opacity=".16"/%3E %3C/g%3E %3Cg fill="%23b5532f" fill-opacity=".2"%3E%3Ccircle cx="28" cy="28" r="2.2"/%3E%3Ccircle cx="2" cy="28" r="1.6"/%3E%3Ccircle cx="54" cy="28" r="1.6"/%3E%3C/g%3E %3C/svg%3E");
-  background-repeat: repeat;
-  background-color: #ffffff;
-  position: sticky;
-}
-.sidenav::after {
-  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 10px; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="10" height="40" viewBox="0 0 10 40"%3E %3Crect width="10" height="40" fill="%23fff"/%3E %3Cpath d="M5 2 L9 10 L5 18 L1 10 Z" fill="%23b5532f"/%3E%3Cpath d="M5 22 L9 30 L5 38 L1 30 Z" fill="%23d9a441"/%3E %3C/svg%3E"); background-repeat: repeat-y;
-}
+.sidenav { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2256%22%20viewBox%3D%220%200%2056%2056%22%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M28%204%20L48%2028%20L28%2052%20L8%2028%20Z%22%20stroke%3D%22%23b5532f%22%20stroke-opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M28%2016%20L38%2028%20L28%2040%20L18%2028%20Z%22%20stroke%3D%22%23d9a441%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M0%202%20L7%208%20L14%202%20L21%208%20L28%202%20L35%208%20L42%202%20L49%208%20L56%202%22%20stroke%3D%22%233f7d4e%22%20stroke-opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M0%2054%20L7%2048%20L14%2054%20L21%2048%20L28%2054%20L35%2048%20L42%2054%20L49%2048%20L56%2054%22%20stroke%3D%22%233f7d4e%22%20stroke-opacity%3D%22.16%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23b5532f%22%20fill-opacity%3D%22.2%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%222%22%20cy%3D%2228%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2228%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); background-repeat: repeat; background-color: #ffffff; padding-right: 26px; }
+.sidenav::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 10px; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2240%22%20viewBox%3D%220%200%2010%2040%22%3E%3Cpath%20d%3D%22M5%202%20L9%2010%20L5%2018%20L1%2010%20Z%22%20fill%3D%22%23b5532f%22%2F%3E%3Cpath%20d%3D%22M5%2022%20L9%2030%20L5%2038%20L1%2030%20Z%22%20fill%3D%22%23d9a441%22%2F%3E%3C%2Fsvg%3E"); background-repeat: repeat-y; }
 .sidenav > * { position: relative; z-index: 1; }
-.sidenav { padding-right: 26px; }
