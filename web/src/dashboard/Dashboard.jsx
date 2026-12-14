@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUnread } from '../components/useUnread.js'
 import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import Avatar from '../components/Avatar'
 import { FiBell } from 'react-icons/fi'
@@ -30,6 +31,7 @@ export default function Dashboard({ role, user }) {
   const [page, setPage] = useState('home')
   const data = useDashboardData()
   const biz = useBusiness()
+  const unread = useUnread({ key: 'staff-' + user.id, scope: null, fromSenders: ['customer'], active: page === 'chats' })
   const [find, setFind] = useState('')
   const me = data.people[user.id]?.full_name || user.email
   const badge = data.events.filter((e) => e.kind === 'error' || e.kind === 'handover').length
@@ -64,7 +66,7 @@ export default function Dashboard({ role, user }) {
           <div key={title} className="navgroup"><div className="navtitle">{title}</div>
             {items.map(([id, label]) => (
               <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>
-                {label}
+                {label}{id === 'chats' && unread > 0 && <span className="badge">{unread}</span>}
               </button>
             ))}
           </div>

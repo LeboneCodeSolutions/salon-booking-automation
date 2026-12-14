@@ -223,3 +223,5 @@ img.logo { border-radius: 50%; display: block; flex: none; }
 .profile-icon:hover, .profile-icon.active { background: #1c1613; color: #fff; }
 .theme .chat { max-width: 900px; }
 .dash-main .social a { background: #fff; }
+.navbtn .badge { float: right; margin-top: 1px; }
+.navbtn.active .badge { background: #fff; color: #1c1613; }

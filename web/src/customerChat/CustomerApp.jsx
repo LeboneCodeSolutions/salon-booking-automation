@@ -6,6 +6,7 @@ import { stars } from '../dashboard/ReviewsPage'
 import { fmtDateTime, money } from '../dashboard/people'
 import { NETWORKS } from '../dashboard/ProfilePage'
 import { FiUser, FiMessageCircle, FiSmartphone, FiCalendar, FiStar, FiHelpCircle, FiLogOut } from 'react-icons/fi'
+import { useUnread } from '../components/useUnread.js'
 import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import '../components/chat.css'
 
@@ -18,6 +19,11 @@ export default function CustomerApp({ user, page, setPage }) {
   const shown = NETWORKS.filter(([id]) => social[id])  // no link saved = no button
 
   const biz = useBusiness()
+  const [convId, setConvId] = useState(null)
+  useEffect(() => {
+    supabase.from('web_conversations').select('id').eq('customer_id', user.id).limit(1).maybeSingle().then(({ data }) => setConvId(data?.id ?? null))
+  }, [user.id])
+  const unread = useUnread({ key: 'customer-' + user.id, scope: convId, fromSenders: ['bot', 'staff'], active: page === 'chat' })
   const items = [['chat', 'Chat', FiMessageCircle], ['whatsapp', 'WhatsApp', FiSmartphone], ['bookings', 'My bookings', FiCalendar],
     ['reviews', 'Reviews', FiStar], ['tutorial', 'How it works', FiHelpCircle]]
 
@@ -27,7 +33,7 @@ export default function CustomerApp({ user, page, setPage }) {
         <div className="brand side-brand"><BrandMark biz={biz} /><b>{biz.name}</b></div>
         <div className="navgroup"><div className="navtitle">Menu</div>
           {items.map(([id, label, Icon]) => (
-            <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}><Icon size={16} style={{ marginRight: 10, verticalAlign: 'text-bottom' }} />{label}</button>
+            <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}><Icon size={16} style={{ marginRight: 10, verticalAlign: 'text-bottom' }} />{label}{id === 'chat' && unread > 0 && <span className="badge">{unread}</span>}</button>
           ))}
         </div>
         <div className="navgroup"><div className="navtitle">Other</div>
