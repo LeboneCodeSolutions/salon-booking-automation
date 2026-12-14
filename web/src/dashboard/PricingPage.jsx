@@ -19,7 +19,7 @@ function Badge({ pct, label }) {
     {up ? '+' : ''}{pct.toFixed(1)}%</span>
 }
 
-// Owner only: one card per hairstyle (and service) with the current price, the previous price and the effect of a new price
+// Owner only: one card per hairstyle with the current price, the previous price and the effect of a new price
 export default function PricingPage() {
   const { data, error, reload } = useRpc('dash_list_prices')
   const [edit, setEdit] = useState({})
@@ -72,7 +72,6 @@ export default function PricingPage() {
       {(error || note) && <div className={'note' + (error ? ' err' : '')}>{error || note}</div>}
       <h3 className="section-title">Hairstyles</h3>
       {cards('hairstyle', data?.hairstyles)}
-      {(data?.services ?? []).length > 0 && <><h3 className="section-title">Services</h3>{cards('service', data?.services)}</>}
     </div>
   )
 }
