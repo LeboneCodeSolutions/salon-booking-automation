@@ -8,8 +8,7 @@ import { NETWORKS } from '../dashboard/ProfilePage'
 import '../components/chat.css'
 
 // Customer navigation: Chat, Profile, WhatsApp, Log out, plus the salon's social buttons
-export default function CustomerApp({ user }) {
-  const [page, setPage] = useState('chat')
+export default function CustomerApp({ user, page, setPage }) {
   const [social, setSocial] = useState({})
   useEffect(() => {
     supabase.rpc('get_social_links').then(({ data }) => setSocial(data ?? {}))
@@ -19,7 +18,7 @@ export default function CustomerApp({ user }) {
   return (
     <div>
       <nav className="sidenav topnav" aria-label="Customer menu">
-        {[['chat', 'Chat'], ['profile', 'Profile'], ['whatsapp', 'WhatsApp'], ['bookings', 'My bookings'], ['reviews', 'Reviews'], ['tutorial', 'How it works']].map(([id, label]) => (
+        {[['chat', 'Chat'], ['whatsapp', 'WhatsApp'], ['bookings', 'My bookings'], ['reviews', 'Reviews'], ['tutorial', 'How it works']].map(([id, label]) => (
           <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>{label}</button>
         ))}
         <button className="navbtn" onClick={() => supabase.auth.signOut()}>Log out</button>

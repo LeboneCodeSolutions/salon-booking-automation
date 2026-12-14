@@ -3,11 +3,13 @@ import { supabase } from '../database/supabaseClient'
 import { Login } from '../login/Login'
 import CustomerApp from '../customerChat/CustomerApp'
 import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
+import { FiUser } from 'react-icons/fi'
 import Dashboard from '../dashboard/Dashboard'
 import '../components/chat.css'
 
 export default function App() {
   const biz = useBusiness()
+  const [custPage, setCustPage] = useState('chat')
   const [session, setSession] = useState(null)
   const [role, setRole] = useState(null)
   const [roleChecked, setRoleChecked] = useState(false)
@@ -68,8 +70,9 @@ export default function App() {
     <div className="theme"><div className="app-shell">
       <div className="topbar">
         <div className="brand"><BrandMark biz={biz} /><div><b>{biz.name}</b><p>{session.user.email} · {role}</p></div></div>
+        <button className={'profile-icon' + (custPage === 'profile' ? ' active' : '')} onClick={() => setCustPage('profile')} aria-label="My profile" title="My profile"><FiUser size={20} /></button>
       </div>
-      <CustomerApp user={session.user} />
+      <CustomerApp user={session.user} page={custPage} setPage={setCustPage} />
     </div></div>
   )
 }
