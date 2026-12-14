@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FiBell } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import '../components/chat.css'
 import { useDashboardData } from './useDashboardData'
@@ -72,7 +73,7 @@ export default function Dashboard({ role, user }) {
           <form className="top-search" onSubmit={search}>
             <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search clients by name or ID" aria-label="Search clients" />
           </form>
-          <button className="bell" onClick={() => setPage('notifications')} aria-label="Notifications">🔔{badge > 0 && <span className="badge">{badge}</span>}</button>
+          <button className="bell" onClick={() => setPage('notifications')} aria-label="Notifications"><FiBell size={20} />{badge > 0 && <span className="badge">{badge}</span>}</button>
           <div className="me"><span className="avatar">{me.slice(0, 1).toUpperCase()}</span><span><b>{me}</b><small>{role}</small></span></div>
         </header>
         <main className="dash-main">

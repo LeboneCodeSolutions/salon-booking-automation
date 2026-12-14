@@ -122,7 +122,7 @@ label input { display: block; width: 100%; box-sizing: border-box; padding: 8px;
 .dash-top { display: flex; align-items: center; gap: 14px; padding: 16px 28px; border-bottom: 1px solid var(--border); }
 .top-search { flex: 1; max-width: 460px; }
 .top-search input { width: 100%; box-sizing: border-box; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); background: #f1ede6; font: inherit; }
-.bell { position: relative; border: 1px solid var(--border); background: #fff; border-radius: 50%; width: 42px; height: 42px; cursor: pointer; margin-left: auto; }
+.bell { display: grid; place-items: center; color: #1c1613; position: relative; border: 1px solid var(--border); background: #fff; border-radius: 50%; width: 42px; height: 42px; cursor: pointer; margin-left: auto; }
 .bell .badge { position: absolute; top: -4px; right: -4px; margin: 0; }
 .me { display: flex; align-items: center; gap: 10px; }
 .me b { display: block; color: var(--text-h); font-weight: 500; }

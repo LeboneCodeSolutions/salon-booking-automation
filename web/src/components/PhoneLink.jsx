@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { FiCheckCircle, FiX } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 
 // digits only, e.g. 27821234567 (used for the wa.me link)
@@ -57,7 +58,7 @@ export default function PhoneLink({ userId }) {
   if (verified) {
     return (
       <div className="phone-link ok">
-        ✅ WhatsApp linked (+{profile.phone}). Chat here or on WhatsApp — it is the same conversation.
+        <FiCheckCircle size={16} style={{ verticalAlign: 'text-bottom' }} /> WhatsApp linked (+{profile.phone}). Chat here or on WhatsApp — it is the same conversation.
         <button className="btn" type="button" onClick={unlink}>Unlink</button>
       </div>
     )
@@ -75,7 +76,7 @@ export default function PhoneLink({ userId }) {
     <div className="phone-link">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <b>Chat on WhatsApp too</b>
-        {!code && <button className="btn" type="button" onClick={hide} aria-label="Remove this message">✕ Remove</button>}
+        {!code && <button className="btn" type="button" onClick={hide} aria-label="Remove this message"><FiX size={14} style={{ verticalAlign: 'text-bottom' }} /> Remove</button>}
       </div>
       <p className="hint">You can link your WhatsApp number and chat wherever you prefer: here on the web or on WhatsApp. It is the same conversation, so your bookings and history follow you.</p>
       {!code ? (

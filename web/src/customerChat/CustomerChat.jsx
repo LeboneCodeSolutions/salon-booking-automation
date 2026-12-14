@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { FiMic, FiPaperclip, FiSquare } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import Attachment from '../components/Attachment'
 import { HOURS } from '../components/salonHours'
@@ -190,8 +191,8 @@ export default function CustomerChat() {
       {recording && <div className="note err">Recording… tap the microphone again to send.</div>}
       <form className="composer" onSubmit={sendText}>
         <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={pickFile} />
-        <button className="btn" type="button" aria-label="Attach an image or video" onClick={() => fileRef.current?.click()} disabled={sending || recording}>📎</button>
-        <button className="btn" type="button" aria-label={recording ? 'Stop and send voice message' : 'Record a voice message'} onClick={toggleRecording} disabled={sending}>{recording ? '⏹' : '🎤'}</button>
+        <button className="btn" type="button" aria-label="Attach an image or video" onClick={() => fileRef.current?.click()} disabled={sending || recording}><FiPaperclip size={18} /></button>
+        <button className="btn" type="button" aria-label={recording ? 'Stop and send voice message' : 'Record a voice message'} onClick={toggleRecording} disabled={sending}>{recording ? <FiSquare size={18} /> : <FiMic size={18} />}</button>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message" maxLength={1000} disabled={recording} />
         <button className="btn primary" type="submit" disabled={sending || recording}>Send</button>
       </form>
