@@ -235,3 +235,15 @@ body, button, input, select, textarea, table { font-family: var(--sans); }
 h1, h2, h3, h4 { font-family: var(--heading); }
 /* Poppins Regular (400) only: no faux bold */
 h1, h2, h3, h4, b, strong, th, label, .navbtn.active, .page-title, .kpi b, .sch-dayhead, .sch-num, .avatar { font-weight: 400; }
+
+/* ===== Gray hover and selection (no peach) ===== */
+.theme { --accent-bg: #eeeeee; }
+.btn:hover, .theme .btn:hover { background: #eeeeee; }
+.btn.primary:hover, .theme .btn.primary:hover { background: #3a3a3a; }
+.navbtn:hover:not(.active), .social a:hover, .tab:hover:not(.active), .sch-range button:hover, .seg button:hover:not(.on), .nomalanga-hint button:hover { background: #eeeeee; }
+.row:hover { background: #f3f3f3; }
+.row.sel, .theme .row.sel { background: #eeeeee; }
+button.me:hover, button.me.active { background: #eeeeee; }
+.table tbody tr:hover { background: #f6f6f6; }
+.profile-icon:hover:not(.active) { background: #eeeeee; color: #1c1613; }
+.bubble.customer { background: #ececec; }
