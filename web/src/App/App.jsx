@@ -9,10 +9,13 @@ export default function App() {
   const [session, setSession] = useState(null)
   const [role, setRole] = useState(null)
   const [roleChecked, setRoleChecked] = useState(false)
+  const [recovering, setRecovering] = useState(false)
+  const [newPw, setNewPw] = useState('')
+  const [pwMsg, setPwMsg] = useState('')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => { if (event === 'PASSWORD_RECOVERY') setRecovering(true); setSession(s) })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -27,6 +30,20 @@ export default function App() {
       .then(({ data }) => { setRole(data?.role ?? null); setRoleChecked(true) })
   }, [session])
 
+  async function savePassword(e) {
+    e.preventDefault()
+    if (newPw.length < 8) { setPwMsg('Use at least 8 characters.'); return }
+    const { error } = await supabase.auth.updateUser({ password: newPw })
+    if (error) setPwMsg(error.message); else { setRecovering(false); setNewPw('') }
+  }
+  if (recovering && session) return (
+    <div className="theme"><div className="wrapper"><form onSubmit={savePassword}>
+      <h1>Set a new password</h1>
+      {pwMsg && <p>{pwMsg}</p>}
+      <label>New password<input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" required /></label>
+      <button type="submit">Save password</button>
+    </form></div></div>
+  )
   if (!session) return <div className="theme"><div className="demo-banner">Demo only: made-up data, no real customers.</div><Login /></div>
   if (!roleChecked) return <p>Loading…</p>
   if (!role) return (

@@ -12,6 +12,13 @@ export const Login = () => {
   const [errorMsg, setErrorMsg] = useState('')
   const [signUp, setSignUp] = useState(false)
   const [info, setInfo] = useState('')
+  const forgot = async () => {
+    setErrorMsg(''); setInfo('')
+    if (!formData.email) { setErrorMsg('Type your email above first, then tap Forgot password.'); return }
+    const { error } = await supabase.auth.resetPasswordForEmail(formData.email, { redirectTo: window.location.origin + window.location.pathname })
+    if (error) setErrorMsg(error.message)
+    else setInfo('If that email has an account, a reset link is on its way. Open it on this device.')
+  }
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -72,6 +79,7 @@ export const Login = () => {
         />
 
         <button type="submit">{signUp ? 'Sign up' : 'Login'}</button>
+        {!signUp && <p style={{ textAlign: 'center', fontSize: 13 }}><a href="#" onClick={(e) => { e.preventDefault(); forgot() }}>Forgot password?</a></p>}
         <p style={{ textAlign: 'center', fontSize: 13 }}>
           {signUp ? 'Already have an account? ' : 'New customer? '}
           <a href="#" onClick={(e) => { e.preventDefault(); setSignUp(!signUp); setErrorMsg(''); setInfo('') }}>
