@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../database/supabaseClient'
+import { useBusiness, BrandMark } from '../components/useBusiness'
 import Avatar from '../components/Avatar'
 import { useRpc } from './useRpc'
 
@@ -10,6 +11,9 @@ export const NETWORKS = [
 
 // Profile (name), account (password) and, for the owner, the social media links shown to customers
 export default function ProfilePage({ user, role, data }) {
+  const biz = useBusiness()
+  const [bizName, setBizName] = useState('')
+  useEffect(() => { setBizName(biz.name) }, [biz.name])
   const mine = data.people[user.id]
   const [name, setName] = useState('')
   const [pw, setPw] = useState('')
@@ -35,6 +39,28 @@ export default function ProfilePage({ user, role, data }) {
   async function removePhoto() {
     if (mine?.avatar_path) await supabase.storage.from('avatars').remove([mine.avatar_path])
     await supabase.rpc('set_my_avatar', { p_path: null }); setNote('Profile picture removed.')
+  }
+  async function saveBusiness(e) {
+    e.preventDefault()
+    const { error } = await supabase.rpc('dash_set_business', { p_name: bizName })
+    setNote(error ? error.message : 'Business name saved.')
+    if (!error) window.dispatchEvent(new Event('business-changed'))
+  }
+  async function pickLogo(e) {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setNote('Use a JPG, PNG or WebP logo.'); return }
+    if (file.size > 2 * 1024 * 1024) { setNote('Logo is too big. Keep it under 2 MB.'); return }
+    const path = `logo-${Date.now()}.${file.type.split('/')[1]}`
+    const up = await supabase.storage.from('branding').upload(path, file, { contentType: file.type })
+    if (up.error) { setNote(up.error.message); return }
+    const { error } = await supabase.rpc('dash_set_business', { p_name: bizName || biz.name, p_logo_path: path })
+    setNote(error ? error.message : 'Logo updated.')
+    window.dispatchEvent(new Event('business-changed'))
+  }
+  async function removeLogo() {
+    await supabase.rpc('dash_set_business', { p_name: bizName || biz.name, p_clear_logo: true })
+    window.dispatchEvent(new Event('business-changed')); setNote('Logo removed.')
   }
   async function saveName(e) {
     e.preventDefault()
@@ -74,6 +100,16 @@ export default function ProfilePage({ user, role, data }) {
           <label>New password<input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></label>
           <button className="btn primary" type="submit">Change password</button></form>
       </div>
+      {role === 'owner' && (
+        <form className="panel" onSubmit={saveBusiness}><h3>Business profile (shown to everyone)</h3>
+          <div className="ev"><BrandMark biz={biz} size={64} />
+            <span><label className="btn" style={{ display: 'inline-block', margin: 0 }}>Upload logo
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pickLogo} /></label>
+              {biz.logoUrl && <button className="btn" type="button" onClick={removeLogo}>Remove logo</button>}
+              <br /><small className="ref">JPG, PNG or WebP, up to 2 MB</small></span></div>
+          <label>Business name<input value={bizName} onChange={(e) => setBizName(e.target.value)} maxLength={80} required /></label>
+          <button className="btn primary" type="submit">Save business name</button></form>
+      )}
       {role === 'owner' && (
         <form className="panel" onSubmit={saveLinks}><h3>Social media links (shown to customers)</h3>
           <p className="note">Paste the full link starting with https://. Leave a box empty and that button is hidden from customers.</p>

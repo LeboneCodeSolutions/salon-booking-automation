@@ -122,3 +122,6 @@ grant execute on function public.dash_set_booking(uuid, text, text), public.dash
 
 -- Profile pictures (applied in Supabase as 'profile_pictures'): customer_profiles.avatar_path, public 'avatars' bucket
 -- (2 MB, jpg/png/webp, each user writes only inside their own folder), and set_my_avatar(path).
+
+-- Business profile (applied in Supabase as 'business_profile'): public 'branding' bucket writable only by the owner,
+-- get_business() and dash_set_business(name, logo_path, clear_logo); the name is wa_settings.business_name.

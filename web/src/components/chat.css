@@ -218,3 +218,4 @@ button.me { border: 0; background: transparent; font: inherit; cursor: pointer; 
 button.me:hover, button.me.active { background: #f5f5f5; }
 .sch-rules { background: #f5f5f5; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; color: var(--text-h); }
 .sch-load { font-size: 12px; text-align: center; color: #7a7168; padding: 0 0 8px; }
+img.logo { border-radius: 50%; display: block; flex: none; }

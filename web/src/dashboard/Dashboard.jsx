@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useBusiness, BrandMark } from '../components/useBusiness'
 import Avatar from '../components/Avatar'
 import { FiBell } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
@@ -28,6 +29,7 @@ const GROUPS = [
 export default function Dashboard({ role, user }) {
   const [page, setPage] = useState('home')
   const data = useDashboardData()
+  const biz = useBusiness()
   const [find, setFind] = useState('')
   const me = data.people[user.id]?.full_name || user.email
   const badge = data.events.filter((e) => e.kind === 'error' || e.kind === 'handover').length
@@ -56,7 +58,7 @@ export default function Dashboard({ role, user }) {
         ))}
       </div>
       <nav className="sidenav" aria-label="Dashboard">
-        <div className="brand side-brand"><div className="logo">AH</div><b>African Hair Salon Studio</b></div>
+        <div className="brand side-brand"><BrandMark biz={biz} /><b>{biz.name}</b></div>
         {GROUPS.map(([title, all]) => ({ title, items: all.filter(([, , ownerOnly]) => !ownerOnly || role === 'owner') }))
           .filter((g) => g.items.length > 0).map(({ title, items }) => (
           <div key={title} className="navgroup"><div className="navtitle">{title}</div>

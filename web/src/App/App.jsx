@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../database/supabaseClient'
 import { Login } from '../login/Login'
 import CustomerApp from '../customerChat/CustomerApp'
+import { useBusiness, BrandMark } from '../components/useBusiness'
 import Dashboard from '../dashboard/Dashboard'
 import '../components/chat.css'
 
 export default function App() {
+  const biz = useBusiness()
   const [session, setSession] = useState(null)
   const [role, setRole] = useState(null)
   const [roleChecked, setRoleChecked] = useState(false)
@@ -65,7 +67,7 @@ export default function App() {
   return (
     <div className="theme"><div className="app-shell">
       <div className="topbar">
-        <div className="brand"><div className="logo">AH</div><div><b>African Hair Salon Studio</b><p>{session.user.email} · {role}</p></div></div>
+        <div className="brand"><BrandMark biz={biz} /><div><b>{biz.name}</b><p>{session.user.email} · {role}</p></div></div>
       </div>
       <CustomerApp user={session.user} />
     </div></div>
