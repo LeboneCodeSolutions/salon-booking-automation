@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
+import { supabase } from '../database/supabaseClient'
 
 export default function Attachment({ path, type }) {
   const [url, setUrl] = useState(null)

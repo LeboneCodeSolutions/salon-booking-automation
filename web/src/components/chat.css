@@ -70,3 +70,37 @@
 .phone-link .err{color:#c62828}
 .phone-link .hint{margin:4px 0 0;color:#555}
 .phone-link-mini{margin-top:8px;text-align:right}
+
+/* ---- dashboard navigation and pages ---- */
+.dash-shell { display: flex; gap: 16px; align-items: flex-start; }
+.sidenav { display: flex; flex-direction: column; gap: 4px; min-width: 170px; position: sticky; top: 8px; }
+.navbtn { text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font: inherit; }
+.navbtn:hover { background: #f1ece6; }
+.navbtn.active { background: #2b1d14; color: #fff; }
+.badge { margin-left: 6px; background: #c0392b; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+.dash-main { flex: 1; min-width: 0; }
+.page-title { margin: 0 0 8px; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.tab { padding: 6px 12px; border: 1px solid #ddd; border-radius: 16px; background: #fff; cursor: pointer; font: inherit; }
+.tab.active { background: #2b1d14; color: #fff; border-color: #2b1d14; }
+.grow-search, .search input { flex: 1; min-width: 180px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; box-sizing: border-box; width: 100%; }
+.search { margin-bottom: 8px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+.ref { color: #7a6a5c; font-weight: normal; }
+.row.sel { background: #f6efe7; }
+.ev { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0ebe5; }
+.train { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
+label { display: block; margin: 8px 0; font-size: 14px; }
+label input { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
+.bubble.notice { background: #fff6dd; border: 1px solid #ecd48a; color: #5a4a12; font-size: 14px; }
+.nomalanga-banner { background: #fff6dd; border: 1px solid #ecd48a; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+.social { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.social a { padding: 5px 12px; border: 1px solid #ddd; border-radius: 16px; text-decoration: none; color: inherit; font-size: 14px; }
+.social a:hover { background: #f1ece6; }
+@media (max-width: 720px) {
+  .dash-shell { flex-direction: column; }
+  .sidenav { flex-direction: row; flex-wrap: wrap; position: static; min-width: 0; }
+}

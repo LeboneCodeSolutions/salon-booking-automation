@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
+import { supabase } from '../database/supabaseClient'
 
 // digits only, e.g. 27821234567 (used for the wa.me link)
 const SALON_WA = (import.meta.env.VITE_SALON_WHATSAPP || '').replace(/\D/g, '')

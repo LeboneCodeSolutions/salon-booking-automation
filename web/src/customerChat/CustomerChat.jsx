@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from './supabaseClient'
-import Attachment from './Attachment'
-import PhoneLink from './PhoneLink'
-import { HOURS } from './salonHours'
-import './chat.css'
+import { supabase } from '../database/supabaseClient'
+import Attachment from '../components/Attachment'
+import { HOURS } from '../components/salonHours'
+import '../components/chat.css'
 
 const MAX_BYTES = 20 * 1024 * 1024
 
@@ -164,7 +163,6 @@ export default function CustomerChat() {
             {showHours ? 'Hide hours' : 'Opening hours'}
           </button>
         </div>
-        {conv && <PhoneLink userId={conv.customer_id} />}
         {showHours && (
           <table className="hours">
             <tbody>
@@ -175,13 +173,15 @@ export default function CustomerChat() {
           </table>
         )}
       </div>
+      <div className="nomalanga-banner">You are chatting with Nomalanga, our AI assistant. A team member can take over at any time.</div>
       <div className="msgs">
         {msgs.length === 0 && <div className="note">Say hi to start. For example: "Knotless braids on Saturday at 8am". You can also send a photo, a video or a voice message.</div>}
         {msgs.map((m) => (
-          <div key={m.id} className={'bubble ' + m.sender}>
+          <div key={m.id} className={'bubble ' + m.sender + (m.is_notice ? ' notice' : '')}>
             {m.attachment_path && <Attachment path={m.attachment_path} type={m.attachment_type} />}
             {m.body}
             {m.sender === 'staff' && <small>Team</small>}
+            {m.sender === 'bot' && <small>Nomalanga (AI)</small>}
           </div>
         ))}
         <div ref={endRef} />

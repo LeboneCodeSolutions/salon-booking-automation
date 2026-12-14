@@ -1,11 +1,13 @@
 import React, {useState} from 'react'
 import InputField from '../components/InputField'
-import { supabase } from '../supabaseClient'
+import { supabase } from '../database/supabaseClient'
 
 export const Login = () => {
   const [formData, setFormData] = useState({
     email: '',
-    password: ''
+    password: '',
+    first_name: '',
+    last_name: ''
   });
   const [errorMsg, setErrorMsg] = useState('')
   const [signUp, setSignUp] = useState(false)
@@ -22,13 +24,13 @@ export const Login = () => {
     e.preventDefault()
     setErrorMsg(''); setInfo('')
    if (signUp) {
-     const { data, error } = await supabase.auth.signUp({ email: formData.email, password: formData.password })
+     const { data, error } = await supabase.auth.signUp({ email: formData.email, password: formData.password, options: { data: { full_name: (formData.first_name + ' ' + formData.last_name).trim() } } })
      if (error) setErrorMsg(error.message)
      else if (!data.session) setInfo('Account created. Check your email to confirm, then log in.')
      return
    }
-   const { error } = await supabase.auth.signInWithPassword({ 
-    email: formData.email, password: formData.password })
+   
+   const { error } = await supabase.auth.signInWithPassword({email: formData.email, password: formData.password })
 
    if (error) {
       setErrorMsg(error.message);
@@ -45,6 +47,10 @@ export const Login = () => {
 
        {errorMsg && <p>{errorMsg}</p>}
        {info && <p>{info}</p>}
+        {signUp && (<>
+          <InputField label="First name" name="first_name" type="text" value={formData.first_name} onChange={handleChange} placeholder="First name" required />
+          <InputField label="Surname" name="last_name" type="text" value={formData.last_name} onChange={handleChange} placeholder="Surname" required />
+        </>)}
         <InputField
           label="Email"
           name="email"

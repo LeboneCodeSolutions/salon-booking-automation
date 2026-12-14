@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
-import { Login } from './LoginForm/Login'
-import CustomerChat from './CustomerChat'
-import Dashboard from './Dashboard'
-import './chat.css'
+import { supabase } from '../database/supabaseClient'
+import { Login } from '../login/Login'
+import CustomerApp from '../customerChat/CustomerApp'
+import Dashboard from '../dashboard/Dashboard'
+import '../components/chat.css'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -40,9 +40,8 @@ export default function App() {
     <div className="app-shell">
       <div className="topbar">
         <div className="brand"><div className="logo">AH</div><div><b>African Hair Salon Studio</b><p>{session.user.email} · {role}</p></div></div>
-        <button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </div>
-      {role === 'customer' ? <CustomerChat /> : <Dashboard role={role} />}
+      {role === 'customer' ? <CustomerApp user={session.user} /> : <Dashboard role={role} user={session.user} />}
     </div>
   )
 }
