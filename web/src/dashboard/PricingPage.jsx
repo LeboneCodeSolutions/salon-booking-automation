@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiArrowDownRight, FiArrowUpRight, FiClock, FiMinus } from 'react-icons/fi'
+import { FiArrowDownRight, FiArrowUpRight, FiClock, FiMinus, FiPlus } from 'react-icons/fi'
 import { supabase } from '../database/supabaseClient'
 import { fmtDateTime, money } from './people'
 import { useRpc } from './useRpc'
@@ -24,6 +24,17 @@ export default function PricingPage() {
   const { data, error, reload } = useRpc('dash_list_prices')
   const [edit, setEdit] = useState({})
   const [note, setNote] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [nu, setNu] = useState({ name: '', price: '', hours: '', description: '' })
+
+  async function addStyle(e) {
+    e.preventDefault()
+    const { error: err } = await supabase.rpc('dash_add_hairstyle', {
+      p_name: nu.name, p_price: Number(nu.price), p_hours: Number(nu.hours), p_description: nu.description || null })
+    if (err) { setNote(err.message); return }
+    setNote(`${nu.name.trim()} added at ${money(Number(nu.price))}. Nomalanga can book it now.`)
+    setNu({ name: '', price: '', hours: '', description: '' }); setAdding(false); reload()
+  }
 
   async function save(kind, item) {
     const key = kind + ':' + item.id
@@ -70,7 +81,19 @@ export default function PricingPage() {
       <h2 className="page-title">Update salon pricing</h2>
       <p className="note">Green means the price went up, red means it went down. Nomalanga quotes the new price straight away.</p>
       {(error || note) && <div className={'note' + (error ? ' err' : '')}>{error || note}</div>}
-      <h3 className="section-title">Hairstyles</h3>
+      <div className="price-head">
+        <h3 className="section-title">Hairstyles</h3>
+        <button className="btn primary" onClick={() => setAdding(!adding)}><FiPlus style={{ verticalAlign: '-2px', marginRight: 6 }} />{adding ? 'Close' : 'Add hairstyle'}</button>
+      </div>
+      {adding && (
+        <form className="panel price-add" onSubmit={addStyle}>
+          <input required maxLength={80} placeholder="Hairstyle name, e.g. Knotless braids" value={nu.name} onChange={(e) => setNu({ ...nu, name: e.target.value })} />
+          <input required type="number" min="0" step="10" placeholder="Price (R)" value={nu.price} onChange={(e) => setNu({ ...nu, price: e.target.value })} />
+          <input required type="number" min="0.5" max="12" step="0.5" placeholder="Estimated time (hours)" value={nu.hours} onChange={(e) => setNu({ ...nu, hours: e.target.value })} />
+          <input placeholder="Short description (optional)" value={nu.description} onChange={(e) => setNu({ ...nu, description: e.target.value })} />
+          <button className="btn primary" type="submit">Save hairstyle</button>
+        </form>
+      )}
       {cards('hairstyle', data?.hairstyles)}
     </div>
   )

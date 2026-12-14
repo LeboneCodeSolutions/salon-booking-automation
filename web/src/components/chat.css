@@ -342,3 +342,6 @@ form.panel textarea.train { margin-top: 4px; }
 .price-grid + .price-grid { margin-top: 32px; }
 .section-title { margin: 28px 0 18px; }
 .price-page-note { margin-bottom: 18px; }
+.price-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.price-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: center; margin-bottom: 22px; }
+.price-add input { border: 1px solid #ddd; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13px; background: #fff; min-width: 0; }

@@ -132,3 +132,6 @@ grant execute on function public.dash_set_booking(uuid, text, text), public.dash
 
 -- Price history (applied in Supabase as 'price_history'): price_history table; dash_set_price logs the old and new price;
 -- dash_list_prices returns previous_price and changed_at for each hairstyle and service.
+
+-- Applied in Supabase: staff_list_avatars (dash_list_staff also returns avatar_path)
+-- and dash_add_hairstyle(p_name, p_price, p_hours, p_description): owner only, validates input, logs the first price.
