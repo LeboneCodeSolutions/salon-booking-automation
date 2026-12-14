@@ -259,3 +259,11 @@ form.panel h3 { margin: 0 -20px 6px; }
 form.panel > .btn.primary, form.panel > button[type="submit"] { display: block; margin: 14px 0 0 auto; padding: 10px 28px; }
 form.panel > .note { margin: 8px 0 0; padding: 0; }
 form.panel textarea.train { margin-top: 4px; }
+
+/* ===== Summary cards: gray by default, take their own colour on hover ===== */
+.kpi, .kpi.peach, .kpi.stone, .kpi.lilac, .kpi.sage { background: #f0f0f0; transition: background .2s ease, transform .2s ease; }
+.kpi:hover { transform: translateY(-2px); }
+.kpi.peach:hover { background: #f8e6cf; }
+.kpi.stone:hover { background: #f8f1c8; }
+.kpi.lilac:hover { background: #e7e2f8; }
+.kpi.sage:hover { background: #dff3e6; }
