@@ -5,6 +5,8 @@ import PhoneLink from '../components/PhoneLink'
 import { stars } from '../dashboard/ReviewsPage'
 import { fmtDateTime, money } from '../dashboard/people'
 import { NETWORKS } from '../dashboard/ProfilePage'
+import { FiUser, FiMessageCircle, FiSmartphone, FiCalendar, FiStar, FiHelpCircle, FiLogOut } from 'react-icons/fi'
+import { useBusiness, BrandMark } from '../components/useBusiness.jsx'
 import '../components/chat.css'
 
 // Customer navigation: Chat, Profile, WhatsApp, Log out, plus the salon's social buttons
@@ -15,28 +17,41 @@ export default function CustomerApp({ user, page, setPage }) {
   }, [])
   const shown = NETWORKS.filter(([id]) => social[id])  // no link saved = no button
 
+  const biz = useBusiness()
+  const items = [['chat', 'Chat', FiMessageCircle], ['whatsapp', 'WhatsApp', FiSmartphone], ['bookings', 'My bookings', FiCalendar],
+    ['reviews', 'Reviews', FiStar], ['tutorial', 'How it works', FiHelpCircle]]
+
   return (
-    <div>
-      <nav className="sidenav topnav" aria-label="Customer menu">
-        {[['chat', 'Chat'], ['whatsapp', 'WhatsApp'], ['bookings', 'My bookings'], ['reviews', 'Reviews'], ['tutorial', 'How it works']].map(([id, label]) => (
-          <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}>{label}</button>
-        ))}
-        <button className="navbtn" onClick={() => supabase.auth.signOut()}>Log out</button>
-      </nav>
-      {shown.length > 0 && (
-        <div className="social">
-          {shown.map(([id, label]) => <a key={id} href={social[id]} target="_blank" rel="noopener noreferrer">{label}</a>)}
+    <div className="dash-shell">
+      <nav className="sidenav" aria-label="Customer menu">
+        <div className="brand side-brand"><BrandMark biz={biz} /><b>{biz.name}</b></div>
+        <div className="navgroup"><div className="navtitle">Menu</div>
+          {items.map(([id, label, Icon]) => (
+            <button key={id} className={'navbtn' + (page === id ? ' active' : '')} onClick={() => setPage(id)}><Icon size={16} style={{ marginRight: 10, verticalAlign: 'text-bottom' }} />{label}</button>
+          ))}
         </div>
-      )}
-      {page === 'chat' && <CustomerChat />}
-      {page === 'profile' && <MyProfile user={user} />}
-      {page === 'bookings' && <MyBookings />}
-      {page === 'tutorial' && <Tutorial go={setPage} />}
-      {page === 'reviews' && <Reviews />}
-      {page === 'whatsapp' && (
-        <div className="panel"><h3>Chat with Nomalanga on WhatsApp</h3>
-          <PhoneLink userId={user.id} /></div>
-      )}
+        <div className="navgroup"><div className="navtitle">Other</div>
+          <button className="navbtn" onClick={() => supabase.auth.signOut()}><FiLogOut size={16} style={{ marginRight: 10, verticalAlign: 'text-bottom' }} />Log out</button></div>
+      </nav>
+      <div className="dash-right">
+        <header className="dash-top">
+          <div className="social" style={{ margin: 0 }}>
+            {shown.map(([id, label]) => <a key={id} href={social[id]} target="_blank" rel="noopener noreferrer">{label}</a>)}
+          </div>
+          <button className={'profile-icon' + (page === 'profile' ? ' active' : '')} style={{ marginLeft: 'auto' }} onClick={() => setPage('profile')} aria-label="My profile" title="My profile"><FiUser size={20} /></button>
+        </header>
+        <main className="dash-main">
+          {page === 'chat' && <CustomerChat />}
+          {page === 'profile' && <MyProfile user={user} />}
+          {page === 'bookings' && <MyBookings />}
+          {page === 'tutorial' && <Tutorial go={setPage} />}
+          {page === 'reviews' && <Reviews />}
+          {page === 'whatsapp' && (
+            <div className="panel"><h3>Chat with Nomalanga on WhatsApp</h3>
+              <PhoneLink userId={user.id} /></div>
+          )}
+        </main>
+      </div>
     </div>
   )
 }
