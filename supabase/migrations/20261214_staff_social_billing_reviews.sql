@@ -112,3 +112,6 @@ revoke all on function public.dash_set_booking(uuid, text, text), public.dash_bo
   public.dash_set_social(text, text), public.update_my_profile_full(text, text, date), public.get_my_profile(), public.get_public_reviews() from public, anon;
 grant execute on function public.dash_set_booking(uuid, text, text), public.dash_bookings_sheet_url(), public.get_social_links(),
   public.dash_set_social(text, text), public.update_my_profile_full(text, text, date), public.get_my_profile(), public.get_public_reviews() to authenticated;
+
+-- Staff are added only by the owner (invite by email). Applied in Supabase as 'staff_invites':
+-- table staff_invites(email), dash_add_staff, dash_list_invites, dash_remove_invite, claim_staff_invite.

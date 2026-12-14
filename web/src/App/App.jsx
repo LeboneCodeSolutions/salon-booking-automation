@@ -27,7 +27,14 @@ export default function App() {
       .select('role')
       .eq('user_id', session.user.id)
       .single()
-      .then(({ data }) => { setRole(data?.role ?? null); setRoleChecked(true) })
+      .then(async ({ data }) => {
+        let r = data?.role ?? null
+        if (r === 'customer') {   // an owner invite turns a confirmed customer into staff
+          const { data: claimed } = await supabase.rpc('claim_staff_invite')
+          if (claimed) r = 'staff'
+        }
+        setRole(r); setRoleChecked(true)
+      })
   }, [session])
 
   async function savePassword(e) {
