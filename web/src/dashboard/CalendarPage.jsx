@@ -25,6 +25,8 @@ export default function CalendarPage() {
   const [status, setStatus] = useState('')
 
   const all = data ?? []
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
   const services = [...new Set(all.map((b) => b.service))].sort()
   const list = all.filter((b) => (!service || b.service === service) && (!status || statusOf(b) === status)
     && matchesQuery(query, b.client_name, b.client_ref, b.service))
@@ -49,6 +51,9 @@ export default function CalendarPage() {
     days = Array.from({ length: 42 }, (_, i) => new Date(m.getTime() + i * DAY))
     title = anchor.toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })
   }
+
+  const { data: lim } = useRpc('dash_day_limits', { p_from: iso(days[0]), p_to: iso(days[days.length - 1]) }, 15000)
+  const use = (d) => lim?.days?.[iso(d)] ?? { bookings: 0, long_am: 0, long_pm: 0 }
 
   const card = (b) => (
     <div key={b.id} className={'sch-card ' + colorOf(b)}>
@@ -77,6 +82,7 @@ export default function CalendarPage() {
         <select value={service} onChange={(e) => setService(e.target.value)}><option value="">Service</option>{services.map((s) => <option key={s}>{s}</option>)}</select>
         <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Status</option>{['Booked', 'Paid', 'Completed', 'Cancelled'].map((s) => <option key={s}>{s}</option>)}</select>
       </div>
+      {lim && <div className="sch-rules">House rules: up to {lim.capacity} bookings at the same time. Styles over {lim.long_hours} hours: only {lim.long_per_half} in the morning (start before 12:00) and {lim.long_per_half} in the afternoon each day. Everything else can be booked throughout the day.</div>}
       {error && <div className="note err">{error}</div>}
 
       {view !== 'month' && (
@@ -84,6 +90,7 @@ export default function CalendarPage() {
           {days.map((d) => { const items = on(d); return (
             <div key={+d} className="sch-col">
               <div className={'sch-dayhead' + (sameDay(d, new Date()) ? ' today' : '')}>{d.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric' })}</div>
+              {lim && <div className="sch-load">Long styles: morning {use(d).long_am}/{lim.long_per_half} · afternoon {use(d).long_pm}/{lim.long_per_half}<br />{use(d).bookings} booked today</div>}
               {items.map(card)}
               {items.length === 0 && <div className="sch-free">Available</div>}
             </div>) })}
@@ -95,7 +102,7 @@ export default function CalendarPage() {
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((n) => <div key={n} className="sch-dow">{n}</div>)}
           {days.map((d) => { const items = on(d); const out = d.getMonth() !== anchor.getMonth(); return (
             <div key={+d} className={'sch-cell' + (out ? ' out' : '') + (sameDay(d, new Date()) ? ' today' : '')}>
-              <span className="sch-num">{d.getDate()}</span>
+              <span className="sch-num">{d.getDate()}{lim && use(d).long_am + use(d).long_pm > 0 && <small className="ref"> long {use(d).long_am}/{lim.long_per_half} · {use(d).long_pm}/{lim.long_per_half}</small>}</span>
               {items.slice(0, 3).map(chip)}
               {items.length > 3 && <small className="ref">+{items.length - 3} more</small>}
             </div>) })}

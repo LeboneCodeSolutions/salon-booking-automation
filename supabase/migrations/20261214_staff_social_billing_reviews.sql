@@ -115,3 +115,7 @@ grant execute on function public.dash_set_booking(uuid, text, text), public.dash
 
 -- Staff are added only by the owner (invite by email). Applied in Supabase as 'staff_invites':
 -- table staff_invites(email), dash_add_staff, dash_list_invites, dash_remove_invite, claim_staff_invite.
+
+-- Long-style limits (applied in Supabase as 'long_style_slot_limits'): wa_settings.long_style_minutes (360) and
+-- long_slots_per_half (4); wa_slot_error now allows at most 4 styles over 6 hours starting before 12:00 and 4 from 12:00
+-- per day (the old "styles over 4 hours must start in the morning" rule was removed); dash_day_limits(from, to) feeds the Schedule page.
